@@ -255,6 +255,38 @@ test("valid supersession chain is clean", async () => {
   }
 });
 
+test("supersession cycle is reported once, attributed to the lowest id", async () => {
+  const { root, notebook } = await notebookWith({
+    "decisions/0001-first.md": decision({ id: 1, status: "superseded", supersededBy: 3, slug: "first" }),
+    "decisions/0002-branch.md": decision({ id: 2, status: "superseded", supersededBy: 3, slug: "branch" }),
+    "decisions/0003-third.md": decision({ id: 3, status: "superseded", supersededBy: 1, slug: "third" }),
+  });
+  try {
+    const f = await checkNotebook(notebook);
+    const e017 = f.filter((x) => x.code === "E017");
+    assert.equal(e017.length, 1);
+    assert.equal(e017[0].file, "0001-first.md");
+    assert.match(e017[0].message, /1 -> 3 -> 1/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("supersession self-loop is reported", async () => {
+  const { root, notebook } = await notebookWith({
+    "decisions/0001-first.md": decision({ id: 1, status: "superseded", supersededBy: 1, slug: "first" }),
+  });
+  try {
+    const f = await checkNotebook(notebook);
+    const e017 = f.filter((x) => x.code === "E017");
+    assert.equal(e017.length, 1);
+    assert.equal(e017[0].file, "0001-first.md");
+    assert.match(e017[0].message, /1 -> 1/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("invalid status is reported", async () => {
   const { root, notebook } = await notebookWith({
     "decisions/0001-first.md": decision({ id: 1, status: "retired" }),
