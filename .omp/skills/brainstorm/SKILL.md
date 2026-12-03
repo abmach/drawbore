@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: Explore and refine an idea through sustained discussion, materially different alternatives, constructive challenge, and convergence on an agreed direction. Use before implementation when a new feature, design, implementation approach, product idea, or other topic needs to be thought through. Works with or without a Drawbore notebook; hands project-specific scope to the frame skill.
+description: Generate and refine new ideas and directions through sustained discussion — materially different alternatives, constructive challenge, convergence on an agreed direction. Use when asked to brainstorm, suggest ideas or enhancements, propose new features or directions, explore options, decide what to build or do next, or when a feature, design, implementation approach, or product idea needs thinking through before implementation. Owns ideation and direction-finding, not auditing existing code — use review to find defects in what exists. Works with or without a Drawbore notebook; hands project-specific scope to the frame skill.
 license: MIT
 ---
 

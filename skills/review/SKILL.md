@@ -1,6 +1,6 @@
 ---
 name: review
-description: Full read-only analysis of the working repository with a prioritized enhancement proposal, plus an approval-gated implementation phase — shape and stack, architecture and entry points, correctness and risk, hygiene and conventions, dependency and CI health, docs, and repository-specific convention drift. Use when asked to analyze, audit, review, assess, or improve a repo, codebase, or project, including "what should we improve", "review this project", "propose enhancements", "audit then fix", and post-change sanity audits. Analysis never edits; implementation runs only after explicit approval of a numbered plan.
+description: Full read-only analysis of the working repository reporting prioritized defects and risks in what already exists, plus an approval-gated implementation phase — shape and stack, architecture and entry points, correctness and risk, hygiene and conventions, dependency and CI health, docs, and repository-specific convention drift. Use when asked to analyze, audit, review, or assess a repo, codebase, or project, including "review this project", "what is wrong with this", "audit then fix", and post-change sanity audits. Does not generate new directions or feature ideas — use brainstorm for that. Analysis never edits; implementation runs only after explicit approval of a numbered plan.
 ---
 
 # Repository review (analysis + gated implementation)
