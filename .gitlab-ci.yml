@@ -19,6 +19,10 @@
 # inside the release job, after the version bump. Both test jobs also run the
 # strict notebook check. The second job tests the declared `engines` floor;
 # the publish job runs the newest LTS.
+stages:
+  - test
+  - deploy
+
 test:
   stage: test
   image: node:24

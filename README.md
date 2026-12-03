@@ -35,7 +35,7 @@ npx drawbore init --location .agents --notebook --instruction AGENTS.md --yes
 
 ### Requirements
 
-Node >= 22.22.2 (ESM). Drawbore's only runtime dependency is `@inquirer/prompts`, whose own floor is `^22.22.2 || ^24.15.0 || >=26.0.0`.
+Node `^22.22.2 || ^24.15.0 || >=26.0.0` (ESM). Drawbore's only runtime dependency is `@inquirer/prompts`, whose own engine range is the same.
 
 Which `@inquirer/prompts` you get depends on how you install Drawbore:
 
@@ -44,7 +44,7 @@ Which `@inquirer/prompts` you get depends on how you install Drawbore:
 | this repository (`npm ci`) | 8.8.0, from `package-lock.json` | the lockfile pins it; `npm ci` reports `EBADENGINE` rather than failing on an older Node |
 | `npm install drawbore` / `npx drawbore` | engine-matched: the newest `@inquirer/prompts` version whose own `engines` range supports the runtime | npm filters by `engines` when no lockfile pins the version |
 
-The lockfile is not shipped, so a consumer's resolution is engine-aware even where this repository's is not. The repository and the locked dependency now share the same >= 22.22.2 floor. If you need a reproducible dependency tree, install into a project and commit its lockfile.
+The lockfile is not shipped, so a consumer's resolution is engine-aware even where this repository's is not. The repository's manifest range is now identical to the locked dependency's. If you need a reproducible dependency tree, install into a project and commit its lockfile.
 
 ### Supported locations
 

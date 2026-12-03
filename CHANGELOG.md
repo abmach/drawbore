@@ -5,6 +5,23 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-03
+
+### Fixed
+
+- `drawbore check` now reports a missing notebook artifact for every required file, not only `index.md`. A notebook missing `context.md`, `glossary.md`, `principles.md`, `system.md`, or `stack.md` fails under `--strict` with E009 (`missing required notebook file: <name>`) instead of passing silently; the message for a missing `index.md` is unchanged.
+- `drawbore check` no longer reports a false S001 when a superseded decision's title term appears only inside a larger word (for example "form" inside "Malformed"). `staleCandidates` now matches whole words; a real whole-word occurrence still reports S001.
+
+### Added
+
+- A dogfooded-install guard in the test suite compares the shipped `skills/` tree against `.omp/skills/` (ignoring install markers) and fails on drift, so editing a skill without re-running `node bin/drawbore.js update` no longer passes silently.
+
+### Changed
+
+- The `engines` range is now `^22.22.2 || ^24.15.0 || >=26.0.0`, matching the locked `@inquirer/prompts` requirement. Node 23.x and Node 24.0–24.14 are no longer admitted by the manifest.
+- The installer (`lib/installer.js`) is split into focused modules (`constants`, `fs-utils`, `marker`, `skills`, `instructions`, `notebook`, `project`); the public API re-exported by `lib/index.js` is unchanged.
+- CI declares explicit `stages: [test, deploy]` instead of relying on GitLab's defaults.
+
 ## [0.10.0] - 2026-11-25
 
 ### Added
@@ -254,6 +271,7 @@ Published to npm as `drawbore@0.1.0` (bootstrap publish; the first staged releas
 - Skill conflicts are decided by content rather than by name. A skill directory is foreign only when its contents diverge from what the package ships; a file/directory mismatch is preserved instead of blocking the install.
 - `release` branches on `publish mode` and `pipeline`, reading them from `AGENTS.md`. Sections written before those fields existed are still handled: the mode is inferred from the prose and the CI file, and the package field is read as either `package` or `npm package`.
 
+[0.11.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.10.0...v0.11.0
 [0.10.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.9.0...v0.10.0
 [0.9.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.8.3...v0.9.0
 [0.8.3]: https://gitlab.com/abmach/drawbore/-/compare/v0.8.2...v0.8.3

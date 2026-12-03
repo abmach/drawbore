@@ -109,6 +109,19 @@ test("missing notebook index is reported", async () => {
   }
 });
 
+test("missing non-index required files are reported once, without a spurious E007", async () => {
+  const { root, notebook } = await notebookWith({});
+  try {
+    await rm(path.join(notebook, "principles.md"));
+    const findings = await checkNotebook(notebook);
+    const e009 = findings.filter((f) => f.code === "E009" && f.file === "principles.md");
+    assert.equal(e009.length, 1);
+    assert.equal(findings.filter((f) => f.file === "principles.md" && f.code !== "E009").length, 0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("decision filename must use a numeric prefix and kebab-case slug", async () => {
   const { root, notebook } = await notebookWith({
     "decisions/record.md": decision({ id: 1, slug: "record" }),
@@ -299,6 +312,94 @@ test("accepted record with superseded_by is a warning", async () => {
     const findings = await checkNotebook(notebook);
     assert.ok(codes(findings).includes("W001"));
     assert.equal(summarize(findings).ok, true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("S001 ignores terms that only appear inside a larger word", async () => {
+  const superseded = [
+    "---",
+    "id: 1",
+    "status: superseded",
+    "significance: durable",
+    "date: 2026-11-19",
+    "---",
+    "",
+    "# One decidable unit per form",
+    "",
+    "## Context",
+    "",
+    "Why.",
+    "",
+    "## Decision",
+    "",
+    "What.",
+    "",
+    "## Rationale",
+    "",
+    "Why.",
+    "",
+    "## Alternatives considered",
+    "",
+    "- A — why not.",
+    "",
+    "## Consequences",
+    "",
+    "- Consequence.",
+    "",
+  ].join("\n");
+  const { root, notebook } = await notebookWith({
+    "decisions/0001-one-unit.md": superseded,
+    "system.md": "# System Behavior\n\nMalformed input is rejected.\n",
+  });
+  try {
+    const findings = await checkNotebook(notebook);
+    assert.equal(findings.filter((f) => f.code === "S001").length, 0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("S001 fires on a whole-word match in system.md", async () => {
+  const superseded = [
+    "---",
+    "id: 1",
+    "status: superseded",
+    "significance: durable",
+    "date: 2026-11-19",
+    "---",
+    "",
+    "# One decidable unit per form",
+    "",
+    "## Context",
+    "",
+    "Why.",
+    "",
+    "## Decision",
+    "",
+    "What.",
+    "",
+    "## Rationale",
+    "",
+    "Why.",
+    "",
+    "## Alternatives considered",
+    "",
+    "- A — why not.",
+    "",
+    "## Consequences",
+    "",
+    "- Consequence.",
+    "",
+  ].join("\n");
+  const { root, notebook } = await notebookWith({
+    "decisions/0001-one-unit.md": superseded,
+    "system.md": "# System Behavior\n\nEach form collects one decision.\n",
+  });
+  try {
+    const findings = await checkNotebook(notebook);
+    assert.equal(findings.filter((f) => f.code === "S001").length, 1);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { addInstruction, createNotebook, inspectProject, installSkills, loadPackageData } from "../lib/installer.js";
+import { addInstruction, createNotebook, inspectProject, installSkills, loadPackageData } from "../lib/index.js";
 
 const packageData = await loadPackageData();
 const tempDirs = [];

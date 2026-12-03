@@ -3,7 +3,6 @@
 import path from "node:path";
 import {
   addInstruction,
-  assertInstructionTarget,
   assertMarkerInstructions,
   assertMarkerSkillSelection,
   assertMarkerSkills,

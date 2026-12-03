@@ -10,7 +10,7 @@ import {
   loadPackageData,
   SkillConflictError,
   writeInstallMarker,
-} from "../lib/installer.js";
+} from "../lib/index.js";
 
 const packageRoot = path.resolve(import.meta.dirname, "..");
 
