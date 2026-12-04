@@ -89,7 +89,19 @@ Read only the note that matches the repository. Do not add a workflow file for a
 - Keep publishing permissions least-privilege (`id-token: write` only for the publish job, `contents: read` elsewhere).
 - A mirror repository does not receive tags; do not put release workflows there.
 
+### Azure Pipelines
+
+- Tag-triggered pipeline (`trigger: tags: include: ['v*']`) runs at the tag's commit — a pipeline fix on the default branch does not retro-fix an existing tag.
+- Azure Pipelines is **not** a supported npm trusted-publisher (OIDC) provider — npm trusted publishing supports GitHub Actions, GitLab CI/CD, and CircleCI (cloud runners) only — so it cannot do OIDC-backed stage publishing or mint provenance attestations.
+- Honest options, in order of preference:
+  1. `pipeline: none` for publish — Azure pipeline runs build/tests on the tag; the maintainer runs the staged publish by hand (`npm stage publish`) with 2FA. Keeps staged approval.
+  2. Publish to **Azure Artifacts** instead of npmjs — Azure-native feed with Azure Pipelines publishing credentials; not the public npm registry.
+  3. A scoped npm granular token stored as a secret variable (publish-only, expiring). Works, but it is a long-lived credential: no provenance, and contrary to the registry's trusted-publishing guidance. Choose only if the maintainer explicitly accepts that tradeoff.
+- Never claim provenance for an Azure-built npm package — provenance requires a supported provider.
+
 ### npm registry
+
+- Trusted publishing supports GitHub Actions, GitLab CI/CD, and CircleCI (cloud runners) only; cloud-hosted runners required. No Azure Pipelines and no self-hosted runners today.
 
 - Publishing from CI with provenance compares the manifest's `repository.url` against the CI provider in the OIDC token. A mismatch fails with `422 Unprocessable Entity — Error verifying sigstore provenance bundle`. Point the manifest at the forge the pipeline runs on.
 - The OIDC audience must be `npm:registry.npmjs.org` (the `npm:` prefix is required); the sigstore token uses `aud: sigstore`.

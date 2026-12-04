@@ -1,6 +1,6 @@
 {
-  "version": "0.12.0",
-  "installedAt": "2026-12-03T21:47:17.433Z",
+  "version": "0.13.0",
+  "installedAt": "2026-12-04T10:10:56.270Z",
   "namespace": "drawbore",
   "skills": [
     "discover",
@@ -46,8 +46,8 @@
       "skills/record/references/questions.md": "2b7ae318ab470b4fc5320b58f53c4ec4e1ae039104b51c6f5fce96fe4ac0cab8",
       "skills/record/SKILL.md": "42e707ff13fd353999e7b3e0ba75ce5c2021aec55dad0b27e6af057ab48d8d8b",
       "skills/review/SKILL.md": "2f687394dd20acdd61f1298caffb745876cd51e962d7d26ef227d308f8a1bb16",
-      "skills/init-project/SKILL.md": "3fde18d1f85b7a7c11c71b2e49aa3249f279b26a07aa9cec0d9a7ea67a55105b",
-      "skills/release/SKILL.md": "0dfbd5159245dd9f59745ae18ce5907d04cf6fbf1f76b7b193625f0fcb8d6501"
+      "skills/init-project/SKILL.md": "b698569b315a8de12df2fe002d49e8c5356d51da480bb3b4c714da6c8f79938a",
+      "skills/release/SKILL.md": "f56867e47a5083d0d51c8b619ea47b10259b6241cb9c3032cf6b3d2781763f8c"
     }
   }
 }

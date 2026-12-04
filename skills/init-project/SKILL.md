@@ -79,6 +79,7 @@ Only when the user named a CI provider and asked for a pipeline. Settle three an
 |---|---|---|
 | GitLab | `.gitlab-ci.yml` | Needs `id_tokens` for the registry audience; the publish job must declare a matching `environment: name:` when the registry's trusted-publisher config sets one, or publishing 403s. |
 | GitHub | `.github/workflows/release.yml` | Tag-triggered; `id-token: write` on the publish job only. |
+| Azure Pipelines | `azure-pipelines.yml` | Tag trigger (`trigger: tags: include: ['v*']`). Not an npm trusted-publisher, so no OIDC stage publishing or provenance — pipeline runs build/tests and the maintainer runs `npm stage publish` by hand, or publish to Azure Artifacts instead of npmjs. See release skill's Azure Pipelines note. |
 | Other | whatever the provider documents | State the file name in `## Release`, and say plainly that Drawbore has no template for it. |
 
 The `release` skill's provider notes carry the version floors, token audiences, and YAML parser traps that apply to these files — read them before writing pipeline YAML.

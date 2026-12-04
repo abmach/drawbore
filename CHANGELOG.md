@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.0] - 2026-12-04
+
+### Added
+
+- The `release` and `init-project` skills now cover Azure Pipelines: tag-trigger semantics, and the fact that Azure is not an npm trusted publisher (no OIDC stage publishing, no provenance). Options documented: run build/tests in Azure and stage the publish manually, publish to Azure Artifacts instead of npmjs, or use a scoped npm granular token without provenance. The `release` skill also states the current trusted-publishing providers (GitHub Actions, GitLab CI/CD, CircleCI cloud).
+
 ## [0.12.0] - 2026-12-03
 
 ### Added
@@ -283,6 +289,7 @@ Published to npm as `drawbore@0.1.0` (bootstrap publish; the first staged releas
 - Skill conflicts are decided by content rather than by name. A skill directory is foreign only when its contents diverge from what the package ships; a file/directory mismatch is preserved instead of blocking the install.
 - `release` branches on `publish mode` and `pipeline`, reading them from `AGENTS.md`. Sections written before those fields existed are still handled: the mode is inferred from the prose and the CI file, and the package field is read as either `package` or `npm package`.
 
+[0.13.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.12.0...v0.13.0
 [0.12.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.11.1...v0.12.0
 [0.11.1]: https://gitlab.com/abmach/drawbore/-/compare/v0.11.0...v0.11.1
 [0.11.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.10.0...v0.11.0
