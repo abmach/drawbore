@@ -21,10 +21,11 @@ Never assume a forge or registry: use the remotes, CI configuration, and `## Rel
 
 1. Bump `version` in the package manifest (if present) and every version-stamped file listed under `## Release`.
 2. Add a dated `CHANGELOG.md` section for the new version, with a compare link to the previous tag.
-3. Commit the release (`chore(release): vX.Y.Z`). Commit only with the developer's explicit consent.
-4. `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. Settle any Change Brief whose work this release ships, before tagging: write its `Outcome`, promote its durable consequences, and remove the brief (and its index link) so the tagged tree does not carry briefs the release completes. Briefs for work not in this release stay active.
+4. Commit the release (`chore(release): vX.Y.Z`). Commit only with the developer's explicit consent.
+5. `git tag vX.Y.Z && git push origin vX.Y.Z`.
    Tag pipelines trigger on tags matching `^v\d+\.\d+\.\d+$`; when a package manifest exists, the tag must equal `v` + its version — the pipeline gates on it.
-5. Wait for the tag pipeline (or the forge's equivalent) to go green.
+6. Wait for the tag pipeline (or the forge's equivalent) to go green.
 
 A turn that ends by asking the developer to choose ends in a rendered form, not in prose. Gate the release on the developer's explicit authorization, not on the momentum of the flow. Before committing, pushing, or tagging, restate the exact actions and put them to the developer in one rendered form following [one unit per form](references/questions.md) — read it before asking: **one decidable unit per page** — one action with its command, effect, and local-or-public scope visible above the fields — collecting all actions in one submission; the developer submits the form once, keeps a free-text path for answers the options do not cover, and may choose discuss first on any action. Nothing in that list runs on an implicit yes: a release authorizes only the actions named at that moment, so a later step needs its own consent.
 

@@ -19,6 +19,7 @@ Durable, curated context for this project.
   - [0009 — Brainstorm before framing project scope](decisions/0009-brainstorm-before-frame.md) — exploration converges on a direction; frame owns scope and Change Briefs.
   - [0010 — Record full and subset skill selections in the install marker](decisions/0010-full-and-subset-skill-selections.md) — full locations receive new skills; subsets stay fixed.
   - [0011 — Gate new capabilities on measured agent-behavior failures](decisions/0011-evidence-gated-capabilities.md) — checker codes and scoped skills work proceed on measured failures; structured retrieval does not.
+  - [0012 — Re-probe skill text cold through the skill after every canonical change](decisions/0012-cold-skill-reprobe-protocol.md) — fresh agent, real skill trigger, per-dimension grading; text presence is not application.
 - [System behavior](system.md) — current shipped capabilities and contracts.
 - [Technical choices](stack.md) — current stack and architecture.
 

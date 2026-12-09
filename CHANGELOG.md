@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0] - 2026-12-09
+
+### Added
+
+- `drawbore check` now resolves reference-style links (full, collapsed, and shortcut when defined) and destinations containing balanced parentheses, including angle-bracket form; link-like text inside inline code spans is ignored, and URI-escaped targets (`%20`) resolve to the spaced filename.
+
+### Changed
+
+- `S001` stale candidates no longer fire on terms the superseding decision itself carries, and a record reports at most one `E020`.
+- The shared choice-form rules define discuss-first on multi-valued units (select nothing and say so in free text, or a preceding discuss unit; never a checkbox value), require exactly one decision group per page, and the `release` skill settles completed Change Briefs before tagging. Decision 0012 requires a cold through-skill re-probe, graded per dimension, after every canonical form-text change.
+
 ## [0.15.0] - 2026-12-09
 
 ### Added
@@ -318,6 +329,7 @@ Published to npm as `drawbore@0.1.0` (bootstrap publish; the first staged releas
 - Skill conflicts are decided by content rather than by name. A skill directory is foreign only when its contents diverge from what the package ships; a file/directory mismatch is preserved instead of blocking the install.
 - `release` branches on `publish mode` and `pipeline`, reading them from `AGENTS.md`. Sections written before those fields existed are still handled: the mode is inferred from the prose and the CI file, and the package field is read as either `package` or `npm package`.
 
+[0.16.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.15.0...v0.16.0
 [0.15.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.14.0...v0.15.0
 [0.14.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.13.0...v0.14.0
 [0.13.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.12.0...v0.13.0

@@ -195,6 +195,7 @@ test("the shared form reference collects every unit in one submission", async ()
   assert.match(reference, /atomic bundles/i, "canonical text must state how dependent edits map to pages");
   assert.match(reference, /discuss first/i, "canonical text must define the discuss-first option");
   assert.match(reference, /mechanically decidable defects/i, "canonical text must state collateral-defect repair");
+  assert.match(reference, /cannot be a value inside a checkbox group/i, "canonical text must define discuss-first on multi-valued units");
 });
 
 // A skill that names a decision list but not its rendering invites prose. These
@@ -232,7 +233,7 @@ test("every skill carries a byte-identical copy of the shared form text", async 
   const canonical = await readFile(path.join(skillsDir, "record", "references", "questions.md"), "utf8");
   for (const skill of FORM_SKILLS) {
     const copy = await readFile(path.join(skillsDir, skill, "references", "questions.md"), "utf8");
-    assert.equal(copy, canonical, `${skill}/references/questions.md differs from the canonical shared form text`);
+    assert.equal(copy, canonical, `${skill}/references/questions.md differs from the canonical shared form text — run node scripts/mirror-form-text.mjs`);
     const text = await skillText(skill);
     assert.match(text, /references\/questions\.md/, `${skill}/SKILL.md must point at its copy of the shared form text`);
     assert.match(text, /read(?: it)? before asking/i, `${skill}/SKILL.md must tell the agent to read its copy before asking`);

@@ -31,6 +31,19 @@ decided separately — refuse one without refusing the others. When in doubt
 whether options interfere, treat the unit as single-valued and let the
 developer say otherwise in free text.
 
+Worked example: *which* improvements to pursue (several, independently) is one
+multi-valued checkbox unit; *in what sequence* is a different decision whose
+options depend on that selection, so it is the next unit on its own page with
+its own apply/edit/skip/discuss group. One page carries exactly one decision
+group: a second group on the same page is a second unit that belongs on its
+own page, however related the two decisions feel.
+
+Discuss-first cannot be a value inside a checkbox group: selected values are
+the answer, and a checked "discuss" would be ambiguous. On a multi-valued
+unit the developer discusses first by selecting nothing and saying so in the
+free-text field, or the agent asks a separate preceding discuss unit. Never
+add discuss as one of the checkbox options.
+
 ## One form, one submission
 
 - Put every pending unit in **one `<form>`**.
@@ -116,8 +129,9 @@ The shape is always the same, whatever the skill:
 
 1. the map line as the fieldset legend or the first paragraph;
 2. the proposal and its evidence, as text;
-3. one radio or checkbox group for the decision on this unit — apply, edit,
-   skip, or discuss (see below);
+3. exactly one decision group for the unit on this page — apply, edit, skip,
+   or discuss (see below); a second decision group is a second unit and gets
+   its own page;
 4. one free-text field, mandatory whenever a wording decision is possible.
 
 ## Apply, edit, skip, discuss

@@ -665,3 +665,91 @@ test("a broken link in a work brief is W005 and repeats dedupe per file", async 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("a link quoted in an inline code span is not W005", async () => {
+  const { root, notebook } = await notebookWith({
+    "system.md": "# System Behavior\n\nWrite links like `[x](missing.md)` in prose.\n",
+    "decisions/0001-first.md": decision({ id: 1, slug: "first" }),
+  });
+  try {
+    assert.deepEqual(await checkNotebook(notebook), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a URI-escaped link target resolves to the spaced filename", async () => {
+  const { root, notebook } = await notebookWith({
+    "system.md": "# System Behavior\n\nSee [notes](my%20notes.md).\n",
+    "my notes.md": "# Notes\n",
+    "decisions/0001-first.md": decision({ id: 1, slug: "first" }),
+  });
+  try {
+    assert.equal((await checkNotebook(notebook)).some((f) => f.code === "W005"), false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("reference-style links resolve through definitions, broken ones are W005", async () => {
+  const { root, notebook } = await notebookWith({
+    "system.md": "# System Behavior\n\nSee [ok][ctx] and [bad][gone] and [ctx][] again.\n\n[ctx]: context.md\n[gone]: decisions/0099-nope.md\n",
+    "decisions/0001-first.md": decision({ id: 1, slug: "first" }),
+  });
+  try {
+    assert.deepEqual(codes(await checkNotebook(notebook)), ["W005"]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a proposed record pointing at a deprecated decision reports a single E020", async () => {
+  const { root, notebook } = await notebookWith({
+    "decisions/0001-first.md": decision({ id: 1, slug: "first", status: "proposed", supersededBy: 2 }),
+    "decisions/0002-second.md": decision({ id: 2, slug: "second", status: "deprecated" }),
+  });
+  try {
+    assert.deepEqual(codes(await checkNotebook(notebook)), ["E020"]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("angle-bracket and balanced-paren destinations with parentheses resolve", async () => {
+  const { root, notebook } = await notebookWith({
+    "system.md": "# System Behavior\n\nSee [a](<notes(1).md>) and [b](notes(1).md).\n",
+    "notes(1).md": "# Notes\n",
+    "decisions/0001-first.md": decision({ id: 1, slug: "first" }),
+  });
+  try {
+    assert.equal((await checkNotebook(notebook)).some((f) => f.code === "W005"), false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("shortcut reference links resolve only when defined", async () => {
+  const { root, notebook } = await notebookWith({
+    "system.md": "# System Behavior\n\nSee [ctx] and [undefinedlabel] and [gone].\n\n[ctx]: context.md\n[gone]: decisions/0099-nope.md\n",
+    "decisions/0001-first.md": decision({ id: 1, slug: "first" }),
+  });
+  try {
+    assert.deepEqual(codes(await checkNotebook(notebook)), ["W005"]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("S001 ignores terms the superseding decision itself carries", async () => {
+  const { root, notebook } = await notebookWith({
+    "system.md": "# System Behavior\n\nEach form collects one decision.\n",
+    "decisions/0001-first.md": decision({ id: 1, slug: "first", status: "superseded", supersededBy: 2 }).replace("# Decision 1", "# One decidable unit per form"),
+    "decisions/0002-second.md": decision({ id: 2, slug: "second" }).replace("What was chosen.", "What was chosen. Each form is one unit."),
+  });
+  try {
+    const findings = await checkNotebook(notebook);
+    assert.equal(findings.filter((f) => f.code === "S001").length, 0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
