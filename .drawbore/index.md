@@ -25,4 +25,3 @@ Durable, curated context for this project.
 ## Transient work
 
 - [Change Briefs](work/) — scope being shaped or implemented. Promote durable consequences and remove settled briefs.
-- [Single-source the shared choice-form text and cover it deterministically](work/single-source-skill-form-text.md) — canonical form rules mirrored into every skill, discuss-first option, deterministic coverage for all eight skills. Decision 0011.
