@@ -96,6 +96,9 @@ The developer is reading the form to decide, not to be reminded.
   followed by that text on the same page. A label the developer cannot judge
   without scrolling up is a label that lost the decision.
 - Every page keeps a free-text field, always. Options are a menu, not the menu.
+  The field serves both **edit** (replacement wording) and **discuss first**
+  (the discussion topic); its label says so, and the selected option decides
+  which reading applies.
 
 ## The unit page
 
@@ -119,7 +122,7 @@ One fieldset for one unit inside one form:
     <label><input type="radio" name="glossary_entry_2" value="skip"> Skip — leave glossary.md unchanged</label>
     <label><input type="radio" name="glossary_entry_2" value="discuss"> Discuss first — do not decide this unit yet</label>
 
-    <label>Wording to use instead, if you chose Edit
+    <label>Wording to use instead (edit), or what to discuss (discuss first)
       <textarea name="glossary_entry_2_text" rows="4"></textarea></label>
   </fieldset>
 </form>
@@ -132,7 +135,8 @@ The shape is always the same, whatever the skill:
 3. exactly one decision group for the unit on this page — apply, edit, skip,
    or discuss (see below); a second decision group is a second unit and gets
    its own page;
-4. one free-text field, mandatory whenever a wording decision is possible.
+4. one free-text field — replacement wording for edit, discussion topic for
+   discuss — mandatory whenever a wording decision is possible.
 
 ## Apply, edit, skip, discuss
 
@@ -148,9 +152,14 @@ The shape is always the same, whatever the skill:
 - **Discuss first** defers that unit for conversation. It is neither consent
   nor rejection: the form's other units settle as answered, no change is
   written for the deferred unit, and the agent discusses it with the developer
-  and re-presents it in a later form. Discuss is an explicit option, not the
-  free-text fallback — free text says what the developer wants instead, while
-  discuss says only "not yet, talk first".
+  and re-presents it in a later form. The developer states the topic in the
+  unit's free-text field (or the harness's Other text, when it supplies one
+  separately); read that text as the discussion topic when discuss is
+  selected. If no topic is given, the agent asks what to discuss before
+  re-presenting the unit. Discuss is an explicit option, not the free-text
+  fallback: free text without discuss selected says what to do instead, while
+  discuss says only "not yet, talk first" — plus, in the free-text field,
+  about what.
 - A **free-text answer** that is not one of the options is read as the answer to
   that unit and confirmed in the same way as an **edit**.
 

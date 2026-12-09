@@ -196,6 +196,7 @@ test("the shared form reference collects every unit in one submission", async ()
   assert.match(reference, /discuss first/i, "canonical text must define the discuss-first option");
   assert.match(reference, /mechanically decidable defects/i, "canonical text must state collateral-defect repair");
   assert.match(reference, /cannot be a value inside a checkbox group/i, "canonical text must define discuss-first on multi-valued units");
+  assert.match(reference, /discussion topic/i, "canonical text must let discuss carry its topic in the free-text field");
 });
 
 // A skill that names a decision list but not its rendering invites prose. These
