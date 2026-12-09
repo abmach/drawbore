@@ -18,9 +18,11 @@ Durable, curated context for this project.
   - [0008 — Collect choice units in one paginated form](decisions/0008-batched-paginated-choice-forms.md) — one submission, one detailed unit per page.
   - [0009 — Brainstorm before framing project scope](decisions/0009-brainstorm-before-frame.md) — exploration converges on a direction; frame owns scope and Change Briefs.
   - [0010 — Record full and subset skill selections in the install marker](decisions/0010-full-and-subset-skill-selections.md) — full locations receive new skills; subsets stay fixed.
+  - [0011 — Gate new capabilities on measured agent-behavior failures](decisions/0011-evidence-gated-capabilities.md) — checker codes and scoped skills work proceed on measured failures; structured retrieval does not.
 - [System behavior](system.md) — current shipped capabilities and contracts.
 - [Technical choices](stack.md) — current stack and architecture.
 
 ## Transient work
 
 - [Change Briefs](work/) — scope being shaped or implemented. Promote durable consequences and remove settled briefs.
+- [Single-source the shared choice-form text and cover it deterministically](work/single-source-skill-form-text.md) — canonical form rules mirrored into every skill, discuss-first option, deterministic coverage for all eight skills. Decision 0011.

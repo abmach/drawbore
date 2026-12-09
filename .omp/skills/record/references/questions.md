@@ -24,6 +24,13 @@ A unit is one of:
 Six glossary entries are six units. Eleven findings are eleven units. The six
 artifact files a discovery pass can write are six units, not one.
 
+A unit may be **multi-valued** when its options are independent: one checkbox
+group selecting several options is one unit with one answer (the set chosen),
+not several units. Split into separate units only when the parts can be
+decided separately — refuse one without refusing the others. When in doubt
+whether options interfere, treat the unit as single-valued and let the
+developer say otherwise in free text.
+
 ## One form, one submission
 
 - Put every pending unit in **one `<form>`**.
@@ -97,6 +104,7 @@ One fieldset for one unit inside one form:
     <label><input type="radio" name="glossary_entry_2" value="apply" checked> Apply as proposed</label>
     <label><input type="radio" name="glossary_entry_2" value="edit"> Edit the wording</label>
     <label><input type="radio" name="glossary_entry_2" value="skip"> Skip — leave glossary.md unchanged</label>
+    <label><input type="radio" name="glossary_entry_2" value="discuss"> Discuss first — do not decide this unit yet</label>
 
     <label>Wording to use instead, if you chose Edit
       <textarea name="glossary_entry_2_text" rows="4"></textarea></label>
@@ -108,10 +116,11 @@ The shape is always the same, whatever the skill:
 
 1. the map line as the fieldset legend or the first paragraph;
 2. the proposal and its evidence, as text;
-3. one radio or checkbox group for the decision on this unit;
+3. one radio or checkbox group for the decision on this unit — apply, edit,
+   skip, or discuss (see below);
 4. one free-text field, mandatory whenever a wording decision is possible.
 
-## Apply, edit, skip
+## Apply, edit, skip, discuss
 
 - **Apply** approves exactly the text displayed above the fields. Not a
   paraphrase of it, not the skill's summary of it.
@@ -122,8 +131,30 @@ The shape is always the same, whatever the skill:
   developer requested an edit.
 - **Skip** changes nothing and settles that unit only. A skipped record is still
   an existing path: never delete a file because its unit was skipped.
+- **Discuss first** defers that unit for conversation. It is neither consent
+  nor rejection: the form's other units settle as answered, no change is
+  written for the deferred unit, and the agent discusses it with the developer
+  and re-presents it in a later form. Discuss is an explicit option, not the
+  free-text fallback — free text says what the developer wants instead, while
+  discuss says only "not yet, talk first".
 - A **free-text answer** that is not one of the options is read as the answer to
   that unit and confirmed in the same way as an **edit**.
+
+### Atomic bundles
+
+Dependent edits — a new decision, the record it supersedes, the current-truth
+artifact it amends, and the index correction — are **one unit on one page**:
+one fieldset showing every dependent edit, with one apply/edit/skip/discuss
+group for the bundle. The bundle applies all-or-none; there is no per-edit
+answer inside it. Discuss on a bundle defers the whole bundle.
+
+### Amending a record
+
+When a proposal amends a record, mechanically decidable defects in the edited
+entry are repaired in the same proposal and named in its text, so approval
+covers them: a relative link whose target does not exist, an index title that
+contradicts the record it names. Defects elsewhere in the notebook are not
+touched unless the proposal names them.
 
 ## What the developer is answering
 
@@ -148,3 +179,5 @@ question, and a line inviting wording in the developer's own words.
 - The developer's exact wording always wins over the skill's draft.
 - An answer approves only the unit it belongs to. Batch submission never turns
   one unit's answer into consent for another unit.
+- Discuss first is not consent, not a skip, and not an edit: it settles nothing
+  and the unit returns in a later form.

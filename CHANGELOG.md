@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0] - 2026-12-09
+
+### Added
+
+- `drawbore check` reports broken relative links in any record except `index.md` as the warning `W005`, resolved relative to the containing file (anchors stripped, fenced code and external URLs ignored; anchor existence inside an existing file is not checked). `E019` reports a `superseded_by` target dated strictly before the record it replaces, and `E020` reports a `superseded_by` chain terminating at a decision that is not `accepted`, or declared by a `proposed` or `deprecated` record. `--fix` does not repair W005, E019, or E020.
+- Every skill now ships a byte-identical copy of the shared choice-form rules under its own `references/questions.md`, canonical in the `record` skill and asserted identical by the test suite, so `--skills` subset installs stay self-contained. The shared rules gain multi-valued units, atomic bundles as one page, a discuss-first option distinct from apply/edit/skip, and repair of mechanically decidable defects in records being amended.
+
+### Changed
+
+- Skills state only the choice-turn trigger and read their own copy of the shared form rules before asking, instead of restating them; test coverage extends to all eight form-rendering skills.
+
+- Decision 0011 gates new capabilities on measured agent-behavior failures: checker codes and scoped skills work proceed, structured retrieval does not until retrieval failures are observed in real use.
+
 ## [0.14.0] - 2026-12-09
 
 ### Security
@@ -305,6 +318,7 @@ Published to npm as `drawbore@0.1.0` (bootstrap publish; the first staged releas
 - Skill conflicts are decided by content rather than by name. A skill directory is foreign only when its contents diverge from what the package ships; a file/directory mismatch is preserved instead of blocking the install.
 - `release` branches on `publish mode` and `pipeline`, reading them from `AGENTS.md`. Sections written before those fields existed are still handled: the mode is inferred from the prose and the CI file, and the package field is read as either `package` or `npm package`.
 
+[0.15.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.14.0...v0.15.0
 [0.14.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.13.0...v0.14.0
 [0.13.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.12.0...v0.13.0
 [0.12.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.11.1...v0.12.0

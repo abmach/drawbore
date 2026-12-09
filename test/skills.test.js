@@ -190,6 +190,11 @@ test("the shared form reference collects every unit in one submission", async ()
   assert.match(reference, /one submission/i);
   assert.match(reference, /top-level `<fieldset>`/i);
   assert.doesNotMatch(reference, /every page ends the turn/i);
+  assert.match(reference, /at most 7 fields/i, "canonical text must state the field budget");
+  assert.match(reference, /multi-valued/i, "canonical text must state when a unit may be multi-valued");
+  assert.match(reference, /atomic bundles/i, "canonical text must state how dependent edits map to pages");
+  assert.match(reference, /discuss first/i, "canonical text must define the discuss-first option");
+  assert.match(reference, /mechanically decidable defects/i, "canonical text must state collateral-defect repair");
 });
 
 // A skill that names a decision list but not its rendering invites prose. These
@@ -198,7 +203,7 @@ test("the shared form reference collects every unit in one submission", async ()
 // and collects all pending units in one submission, so each must say how they
 // split without spending one model turn per page. A skill that says "rendered
 // form" and keeps a one-turn-per-page instruction fails here.
-const FORM_SKILLS = ["brainstorm", "discover", "record", "recall", "review"];
+const FORM_SKILLS = ["brainstorm", "discover", "frame", "init-project", "recall", "record", "release", "review"];
 const UNIT_RULE = "one decidable unit per page";
 
 test("skills with a batch or per-item decision name the form that collects it", async () => {
@@ -216,6 +221,22 @@ test("skills with a batch or per-item decision name the form that collects it", 
       /one submission|submits the form once|collecting all/i,
       `${skill}/SKILL.md must collect pending units in one submission`,
     );
+  }
+});
+
+// Every form-rendering skill ships its own copy of the canonical form text so
+// a `--skills` subset install stays self-contained, and reads its copy before
+// asking instead of restating the rules. A drifted copy or a reintroduced
+// restatement fails here.
+test("every skill carries a byte-identical copy of the shared form text", async () => {
+  const canonical = await readFile(path.join(skillsDir, "record", "references", "questions.md"), "utf8");
+  for (const skill of FORM_SKILLS) {
+    const copy = await readFile(path.join(skillsDir, skill, "references", "questions.md"), "utf8");
+    assert.equal(copy, canonical, `${skill}/references/questions.md differs from the canonical shared form text`);
+    const text = await skillText(skill);
+    assert.match(text, /references\/questions\.md/, `${skill}/SKILL.md must point at its copy of the shared form text`);
+    assert.match(text, /read(?: it)? before asking/i, `${skill}/SKILL.md must tell the agent to read its copy before asking`);
+    assert.doesNotMatch(text, /blocking prompt/, `${skill}/SKILL.md must not restate the shared form rules`);
   }
 });
 

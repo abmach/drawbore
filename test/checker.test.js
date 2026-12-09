@@ -546,3 +546,122 @@ test("a missing decisions directory stays quiet: no E018 and --fix is a no-op", 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+// Cross-reference codes (work/checker-cross-reference-codes.md, decision 0011):
+// broken links outside index.md (W005), superseded_by date inversion (E019),
+// and superseded_by status incoherence (E020). These flipped the Phase 0
+// characterization tests that pinned the previous silent behavior.
+
+test("a broken link in system.md is W005", async () => {
+  const { root, notebook } = await notebookWith({
+    "system.md": "# System Behavior\n\nSee [missing](decisions/0099-nope.md).\n",
+    "decisions/0001-first.md": decision({ id: 1, slug: "first" }),
+  });
+  try {
+    const findings = await checkNotebook(notebook);
+    assert.deepEqual(codes(findings), ["W005"]);
+    assert.equal(findings[0].file, "system.md");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("superseded_by dating before the superseded record is E019", async () => {
+  const { root, notebook } = await notebookWith({
+    "decisions/0001-first.md": decision({ id: 1, slug: "first", status: "superseded", date: "2026-06-01", supersededBy: 2 }),
+    "decisions/0002-second.md": decision({ id: 2, slug: "second", date: "2025-01-01" }),
+  });
+  try {
+    assert.deepEqual(codes(await checkNotebook(notebook)), ["E019"]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("superseded_by pointing at a deprecated decision is E020", async () => {
+  const { root, notebook } = await notebookWith({
+    "decisions/0001-first.md": decision({ id: 1, slug: "first", status: "superseded", supersededBy: 2 }),
+    "decisions/0002-second.md": decision({ id: 2, slug: "second", status: "deprecated" }),
+  });
+  try {
+    assert.deepEqual(codes(await checkNotebook(notebook)), ["E020"]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a proposed record declaring superseded_by is E020", async () => {
+  const { root, notebook } = await notebookWith({
+    "decisions/0001-first.md": decision({ id: 1, slug: "first", status: "proposed", supersededBy: 2 }),
+    "decisions/0002-second.md": decision({ id: 2, slug: "second" }),
+  });
+  try {
+    assert.deepEqual(codes(await checkNotebook(notebook)), ["E020"]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("supersession with equal dates and an accepted target is clean", async () => {
+  const { root, notebook } = await notebookWith({
+    "decisions/0001-first.md": decision({ id: 1, slug: "first", status: "superseded", date: "2026-01-01", supersededBy: 2 }),
+    "decisions/0002-second.md": decision({ id: 2, slug: "second", date: "2026-01-01" }),
+  });
+  try {
+    assert.deepEqual(await checkNotebook(notebook), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a supersession chain terminating at an accepted decision is clean", async () => {
+  const { root, notebook } = await notebookWith({
+    "decisions/0001-first.md": decision({ id: 1, slug: "first", status: "superseded", date: "2026-01-01", supersededBy: 2 }),
+    "decisions/0002-second.md": decision({ id: 2, slug: "second", status: "superseded", date: "2026-02-01", supersededBy: 3 }),
+    "decisions/0003-third.md": decision({ id: 3, slug: "third", date: "2026-03-01" }),
+  });
+  try {
+    assert.deepEqual(await checkNotebook(notebook), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a broken link in a decision body is W005, resolved relative to decisions/", async () => {
+  const { root, notebook } = await notebookWith({
+    "decisions/0001-first.md": decision({ id: 1, slug: "first" }).replace("What was chosen.", "What was chosen. See [x](0099-missing.md)."),
+  });
+  try {
+    const findings = await checkNotebook(notebook);
+    assert.deepEqual(codes(findings), ["W005"]);
+    assert.equal(findings[0].file, "decisions/0001-first.md");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("fenced, external, anchor-only, and anchored-existing links are not W005", async () => {
+  const { root, notebook } = await notebookWith({
+    "system.md": "# System Behavior\n\n```\n[x](missing.md)\n```\n\n[ext](https://example.com/x) [anchor](#section) [ok](context.md#head)\n",
+    "decisions/0001-first.md": decision({ id: 1, slug: "first" }),
+  });
+  try {
+    assert.deepEqual(await checkNotebook(notebook), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a broken link in a work brief is W005 and repeats dedupe per file", async () => {
+  const { root, notebook } = await notebookWith({
+    "work/brief.md": "# Brief\n\nSee [x](../decisions/0099-nope.md) and [x](../decisions/0099-nope.md).\n",
+    "decisions/0001-first.md": decision({ id: 1, slug: "first" }),
+  });
+  try {
+    const findings = await checkNotebook(notebook);
+    assert.deepEqual(codes(findings), ["W005"]);
+    assert.equal(findings[0].file, "work/brief.md");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
