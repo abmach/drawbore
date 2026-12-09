@@ -24,6 +24,7 @@ import {
   loadPackageData,
   MarkerError,
   notebookDirectory,
+  PromptCancelledError,
   preflightInstall,
   readInstallMarker,
   readMarkerLocations,
@@ -90,6 +91,10 @@ async function run(body) {
   try {
     await body();
   } catch (error) {
+    if (error instanceof PromptCancelledError) {
+      console.log(error.message);
+      process.exit(0);
+    }
     if (EXPECTED_ERRORS.some((Type) => error instanceof Type)) {
       console.error(error.message);
       process.exit(1);
@@ -633,7 +638,13 @@ async function runCheck(options) {
 
   let fixReport = null;
   if (fix) {
-    const { fixed } = await fixMechanical(notebookDir);
+    let fixed;
+    try {
+      ({ fixed } = await fixMechanical(notebookDir));
+    } catch (error) {
+      console.error(error.message);
+      process.exit(1);
+    }
     fixReport = { fixed, changed: fixed.length > 0 };
     if (!json) {
       if (fixed.length === 0) {

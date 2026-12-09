@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.0] - 2026-12-09
+
+### Security
+
+- Canonical containment now also covers the skills destination, each installed skill path (including nested paths within a skill) and the `.drawbore` notebook destination: `init`, `update` and `uninstall` refuse a symlinked skill or notebook path that resolves outside the project, instead of copying or removing content through it. Harness-location and instruction-file containment are unchanged.
+
+### Added
+
+- `drawbore check` reports `E018` when a notebook file or directory exists but cannot be read (any error other than missing), with the underlying error in the message. A missing required file still reports `E009`.
+- The library exports `PromptCancelledError`: cancelling an installer prompt now throws it for the CLI to report, instead of the prompt layer ending the process. CLI behaviour on cancel is unchanged (message printed, exit 0, nothing installed).
+
+### Changed
+
+- `drawbore check --fix` reports an unreadable decisions directory or record by message and exits 1, instead of silently doing nothing.
+- Runtime dependency `@inquirer/prompts` is now `^9.0.0` (was `^8.7.5`, locked 8.8.0). Its Node engine range is unchanged, so Drawbore's `engines` floor does not move.
+
 ## [0.13.0] - 2026-12-04
 
 ### Added
@@ -289,6 +305,7 @@ Published to npm as `drawbore@0.1.0` (bootstrap publish; the first staged releas
 - Skill conflicts are decided by content rather than by name. A skill directory is foreign only when its contents diverge from what the package ships; a file/directory mismatch is preserved instead of blocking the install.
 - `release` branches on `publish mode` and `pipeline`, reading them from `AGENTS.md`. Sections written before those fields existed are still handled: the mode is inferred from the prose and the CI file, and the package field is read as either `package` or `npm package`.
 
+[0.14.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.13.0...v0.14.0
 [0.13.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.12.0...v0.13.0
 [0.12.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.11.1...v0.12.0
 [0.11.1]: https://gitlab.com/abmach/drawbore/-/compare/v0.11.0...v0.11.1

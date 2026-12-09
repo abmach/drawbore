@@ -3,6 +3,7 @@ import { PassThrough } from "node:stream";
 import test from "node:test";
 
 import {
+  PromptCancelledError,
   buildInstructionChoices,
   buildLocationChoices,
   createUi,
@@ -136,6 +137,60 @@ test("TTY ui delegates to the injected prompts module", async () => {
   assert.equal(await ui.confirm({ message: "Install?", defaultValue: true }), true);
   assert.ok(messages.some((message) => /Drawbore skills/.test(message)));
   assert.ok(messages.some((message) => /Install\?/.test(message)));
+});
+
+test("TTY cancellation throws PromptCancelledError instead of exiting", async () => {
+  const exitPromptError = new Error("User force closed the prompt");
+  exitPromptError.name = "ExitPromptError";
+  const prompts = {
+    async checkbox() {
+      throw exitPromptError;
+    },
+    async confirm() {
+      throw exitPromptError;
+    },
+  };
+  const ui = createUi({ isTTY: true, prompts });
+
+  await assert.rejects(
+    ui.selectLocations([{ name: ".agents", value: ".agents" }]),
+    (error) => error instanceof PromptCancelledError && /Nothing was installed/.test(error.message),
+  );
+  await assert.rejects(
+    ui.confirm({ message: "Install?", defaultValue: true }),
+    PromptCancelledError,
+  );
+});
+
+test("fallback cancellation keywords throw PromptCancelledError instead of exiting", async () => {
+  async function fallbackUi() {
+    const input = new PassThrough();
+    const output = new PassThrough();
+    output.resume();
+    return { input, ui: createUi({ isTTY: false, stdin: input, stdout: output }) };
+  }
+
+  {
+    const { input, ui } = await fallbackUi();
+    const pending = ui.confirm({ message: "Install?", defaultValue: true });
+    input.write("cancel\n");
+    await assert.rejects(pending, PromptCancelledError);
+    ui.close();
+  }
+  {
+    const { input, ui } = await fallbackUi();
+    const pending = ui.selectLocations([{ name: ".agents", value: ".agents" }]);
+    input.write("cancel\n");
+    await assert.rejects(pending, PromptCancelledError);
+    ui.close();
+  }
+  {
+    const { input, ui } = await fallbackUi();
+    const pending = ui.selectInstructions([{ name: "AGENTS.md", value: "AGENTS.md" }]);
+    input.write("esc\n");
+    await assert.rejects(pending, PromptCancelledError);
+    ui.close();
+  }
 });
 
 test("formatInstallResult renders the install summary with the discover hint", () => {

@@ -41,7 +41,7 @@ Which `@inquirer/prompts` you get depends on how you install Drawbore:
 
 | Install | Resolved version | Why |
 |---|---|---|
-| this repository (`npm ci`) | 8.8.0, from `package-lock.json` | the lockfile pins it; `npm ci` reports `EBADENGINE` rather than failing on an older Node |
+| this repository (`npm ci`) | 9.0.0, from `package-lock.json` | the lockfile pins it; `npm ci` reports `EBADENGINE` rather than failing on an older Node |
 | `npm install drawbore` / `npx drawbore` | engine-matched: the newest `@inquirer/prompts` version whose own `engines` range supports the runtime | npm filters by `engines` when no lockfile pins the version |
 
 The lockfile is not shipped, so a consumer's resolution is engine-aware even where this repository's is not. The repository's manifest range is now identical to the locked dependency's. If you need a reproducible dependency tree, install into a project and commit its lockfile.

@@ -502,3 +502,47 @@ test("--fix allocates duplicate ids above the highest existing id", async () => 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("an unreadable required file is E018, not a missing-file E009", async () => {
+  const { root, notebook } = await notebookWith({});
+  try {
+    await rm(path.join(notebook, "context.md"));
+    await mkdir(path.join(notebook, "context.md"));
+    const findings = await checkNotebook(notebook);
+    const unreadable = findings.filter((finding) => finding.code === "E018" && finding.file === "context.md");
+    assert.equal(unreadable.length, 1, JSON.stringify(findings));
+    assert.match(unreadable[0].message, /^cannot read context\.md:/);
+    assert.equal(findings.some((finding) => finding.code === "E009" && finding.file === "context.md"), false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a decisions path that is not a directory is E018 and --fix surfaces the error", async () => {
+  const { root, notebook } = await notebookWith({});
+  try {
+    await rm(path.join(notebook, "decisions"), { recursive: true, force: true });
+    await writeFile(path.join(notebook, "decisions"), "not a directory\n");
+    await assert.rejects(fixMechanical(notebook), /cannot read .*decisions/);
+    const findings = await checkNotebook(notebook);
+    assert.equal(
+      findings.some((finding) => finding.code === "E018" && finding.file === "decisions"),
+      true,
+      JSON.stringify(findings),
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a missing decisions directory stays quiet: no E018 and --fix is a no-op", async () => {
+  const { root, notebook } = await notebookWith({});
+  try {
+    await rm(path.join(notebook, "decisions"), { recursive: true, force: true });
+    assert.deepEqual(await fixMechanical(notebook), { fixed: [], changed: false });
+    const findings = await checkNotebook(notebook);
+    assert.equal(findings.some((finding) => finding.code === "E018"), false, JSON.stringify(findings));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

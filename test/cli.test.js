@@ -530,6 +530,56 @@ test("init, update, and uninstall refuse a harness location symlinked outside th
   }
 });
 
+test("init refuses a skill directory symlinked outside the project", async () => {
+  const outside = await mkdtemp(path.join(os.tmpdir(), "drawbore-skill-symlink-"));
+  const root = await repo();
+  try {
+    await mkdir(path.join(root, ".omp", "skills"), { recursive: true });
+    await symlink(outside, path.join(root, ".omp", "skills", "record"), "dir");
+
+    const init = run(root, ["init", "--location", ".omp", "--no-notebook", "--no-instruction", "--yes"]);
+    assert.equal(init.status, 1, init.stderr);
+    assert.match(init.stderr, /path resolves outside the project/);
+    assert.deepEqual(await readdir(outside), []);
+  } finally {
+    await rm(outside, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("init refuses a nested skill path symlinked outside the project", async () => {
+  const outside = await mkdtemp(path.join(os.tmpdir(), "drawbore-skill-nested-symlink-"));
+  const root = await repo();
+  try {
+    await mkdir(path.join(root, ".omp", "skills", "record"), { recursive: true });
+    await symlink(outside, path.join(root, ".omp", "skills", "record", "references"), "dir");
+
+    const init = run(root, ["init", "--location", ".omp", "--skills", "record", "--no-notebook", "--no-instruction", "--yes"]);
+    assert.equal(init.status, 1, init.stderr);
+    assert.match(init.stderr, /path resolves outside the project/);
+    assert.deepEqual(await readdir(outside), []);
+  } finally {
+    await rm(outside, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("init refuses a notebook directory symlinked outside the project", async () => {
+  const outside = await mkdtemp(path.join(os.tmpdir(), "drawbore-notebook-symlink-"));
+  const root = await repo();
+  try {
+    await symlink(outside, path.join(root, ".drawbore"), "dir");
+
+    const init = run(root, ["init", "--location", ".omp", "--notebook", "--no-instruction", "--yes"]);
+    assert.equal(init.status, 1, init.stderr);
+    assert.match(init.stderr, /path resolves outside the project/);
+    assert.deepEqual(await readdir(outside), []);
+  } finally {
+    await rm(outside, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("update and uninstall refuse a marker instruction symlinked outside the project", async () => {
   const outside = await mkdtemp(path.join(os.tmpdir(), "drawbore-symlink-"));
   const root = await repo();
