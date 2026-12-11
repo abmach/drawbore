@@ -73,6 +73,8 @@ Before the brief is treated as current, check each section against that bar. `Pu
 
 "Scope agreed" ends clarification but does not settle the work. Settle only after the implementation is complete and every acceptance condition has been checked against the implemented behavior and passes.
 
+A request to commit or push reviewed work whose acceptance conditions have been checked and pass is the trigger to settle, not a reason to stop: propose settlement through `record` before committing — durable consequences and brief removal together, in a form — and if approved, write the brief's `Outcome`, promote its durable consequences, remove the brief, and include the removal in that commit. The request accepts the implementation; it does not by itself approve removing the brief or discarding rationale only it carries. If any settlement step blocks — acceptance not passed, an open question or assumption unresolved, or rationale still only in the brief — name that one blocker and what remains instead of committing silently past it or presenting the commit as settlement. Never commit and silently leave the brief active, and never delete it on the commit request alone.
+
 1. Resolve each open question, or explicitly mark it irrelevant to the final scope. Any unresolved question that could affect implementation blocks settlement.
 2. Resolve or remove every assumption before settlement.
 3. Promote durable consequences into the appropriate records through the `record` skill:

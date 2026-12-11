@@ -94,6 +94,8 @@ The same bar applies to `stack.md`, `system.md`, and `context.md`, which describ
 
 Only the developer may mark a brief settled, and only after the implementation is complete and its acceptance conditions have been verified.
 
+A commit-or-push request for reviewed work whose acceptance passed triggers this reconciliation: propose the consequences and the removal together now (step 2) instead of waiting to be asked again. The request does not by itself approve the removal unit or discarding rationale still only in the brief.
+
 1. Identify its durable consequences.
 2. Propose only those consequences and the brief removal together.
 3. Delete the brief only after every approved consequence update has been written successfully.

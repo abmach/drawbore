@@ -146,6 +146,21 @@ test("brainstorm converges without owning project scope", async () => {
   );
   assert.match(
     text,
+    /Convergence is a transition, not a stopping question/i,
+    "brainstorm must not stop at convergence asking whether to implement",
+  );
+  assert.match(
+    text,
+    /continue into `frame` in the same session/i,
+    "brainstorm must hand off to frame in the same session",
+  );
+  assert.match(
+    text,
+    /no notebook, or the developer asked only to brainstorm, end with the summary and no implement question/i,
+    "brainstorm-only sessions must end with the summary, not an implement question",
+  );
+  assert.match(
+    text,
     /\*\*Direction\*\*[\s\S]*\*\*Constraints\*\*[\s\S]*\*\*Alternatives\*\*[\s\S]*\*\*Risks\*\*[\s\S]*\*\*Remaining uncertainties\*\*/i,
     "brainstorm must define the complete handoff summary",
   );
@@ -178,6 +193,49 @@ test("brainstorm distinguishes exploratory questions from choice turns", async (
     text,
     /one submission/i,
     "brainstorm must collect pending choice units in one submission",
+  );
+});
+
+test("a commit or push request triggers brief settlement, not silent completion", async () => {
+  const frame = await skillText("frame");
+  assert.match(
+    frame,
+    /request to commit or push .* is the trigger to settle/i,
+    "frame must treat a commit/push request as the settlement trigger",
+  );
+  assert.match(
+    frame,
+    /does not by itself approve removing the brief/i,
+    "frame must not read a commit request as removal approval",
+  );
+  assert.match(
+    frame,
+    /Never commit and silently leave the brief active/i,
+    "frame must not commit and silently leave the brief active",
+  );
+  assert.match(
+    frame,
+    /name that one blocker and what remains instead of committing silently past it/i,
+    "frame must name a blocking settlement step rather than committing silently past it",
+  );
+
+  const record = await skillText("record");
+  assert.match(
+    record,
+    /commit-or-push request .* triggers this reconciliation/i,
+    "record must reconcile a settled brief when commit/push is requested",
+  );
+
+  const recall = await skillText("recall");
+  assert.match(
+    recall,
+    /asks to commit or push it after review, treat that as the settlement trigger/i,
+    "recall must surface settlement at reconcile-after-work time",
+  );
+  assert.match(
+    recall,
+    /do not delete it on the commit request alone/i,
+    "recall must not delete the brief on the commit request alone",
   );
 });
 

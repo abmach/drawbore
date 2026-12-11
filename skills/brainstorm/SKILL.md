@@ -71,6 +71,8 @@ The summary is the brainstorming result. It is conversational output; it is not 
 
 When the topic is a concrete change in a project initialized with Drawbore, end by handing the summary to the `frame` skill. `frame` owns project-specific scope, non-goals, change points, acceptance conditions, and the Change Brief. `brainstorm` does not create or update a Change Brief and does not maintain a competing scope artifact.
 
+Convergence is a transition, not a stopping question. Do not end a converged session by asking — in prose or in a form — whether to implement the direction: that is an approval gate this skill does not maintain, and a remaining material decision is by definition not convergence, so it belongs in a choice-turn form under Choice turns above, not in an implement question. When the topic is a concrete change in a Drawbore project, continue into `frame` in the same session, carrying this summary as its input; `frame`'s scope questions are the choice turn, and they end in a form. When there is no notebook, or the developer asked only to brainstorm, end with the summary and no implement question.
+
 Do not implement the selected direction and do not update durable project context. Implementation follows an approved scope; durable knowledge is recorded later through the `record` skill.
 
 ## Boundaries
