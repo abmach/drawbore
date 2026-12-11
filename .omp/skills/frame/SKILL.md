@@ -1,12 +1,12 @@
 ---
 name: frame
-description: Use this skill in a project with a Drawbore notebook (`.drawbore/index.md` at the repository root) when a feature request, bug fix, refactor, or technical change needs materially clearer project scope before implementation. It collaborates with the developer to define purpose, inclusions, non-goals, change points, acceptance conditions, open questions, and consequences, then maintains a transient Change Brief. Use brainstorm first when the direction itself still needs exploration; frame turns an agreed direction into project scope. If it is missing, do not create it — run `npx drawbore init`.
+description: Use this skill in a project with a Drawbore notebook (`.drawbore/index.md` at the repository root) when a feature request, bug fix, refactor, or technical change needs materially clearer project scope before implementation. It collaborates with the developer to define purpose, inclusions, non-goals, change points, acceptance conditions, open questions, and consequences, then maintains a transient Change Brief. Use brainstorm first when the direction itself still needs exploration; frame turns an agreed direction into project scope. If it is missing, do not create it — run `npx drawbore install`.
 license: MIT
 ---
 
 # Frame the change
 
-Requires `.drawbore/index.md` at the repository root. If it is absent, stop: this project is not initialized with Drawbore. Do not create the notebook or any record — tell the developer to run `npx drawbore init` and offer to continue afterwards.
+Requires `.drawbore/index.md` at the repository root. If it is absent, stop: this project is not initialized with Drawbore. Do not create the notebook or any record — tell the developer to run `npx drawbore install` and offer to continue afterwards.
 
 Collaborate with the developer until the intended change is clear enough to implement. This skill shapes scope; it does not orchestrate execution.
 

@@ -24,13 +24,13 @@ The installer, notebook templates, structural checker, and portable skills are i
 ## Install
 
 ```sh
-npx drawbore init
+npx drawbore install
 ```
 
 The installer asks which harness locations should receive the skills, whether to create `.drawbore/`, and which instruction file should carry the Drawbore block. When stdin is not a terminal — a pipe, a CI job — it refuses rather than guessing, so pass explicit flags there:
 
 ```sh
-npx drawbore init --location .agents --notebook --instruction AGENTS.md --yes
+npx drawbore install --location .agents --notebook --instruction AGENTS.md --yes
 ```
 
 ### Requirements
@@ -52,9 +52,9 @@ The lockfile is not shipped, so a consumer's resolution is engine-aware even whe
 
 The instruction file is selected from `AGENTS.md` or `CLAUDE.md`.
 
-### Explicit init options
+### Explicit install options
 
-`init` accepts these explicit options in any order. Repeat `--location` and `--instruction` to select more than one value; each option that takes a list also accepts a comma-separated list.
+`install` accepts these explicit options in any order. Repeat `--location` and `--instruction` to select more than one value; each option that takes a list also accepts a comma-separated list.
 
 | Option | Effect | Default |
 |---|---|---|
@@ -70,7 +70,7 @@ The instruction file is selected from `AGENTS.md` or `CLAUDE.md`.
 
 The defaults when explicit options are supplied are: install into `.agents`, create the `.drawbore/` notebook, and update the default instruction file for each selected location. The `--skills` option installs only its named subset and does not select additional locations.
 
-Running `init` again adds the new locations, instruction files, and skills to the existing install marker instead of replacing them. The marker therefore keeps every installed location reversible through one later `drawbore uninstall`.
+Running `install` again adds the new locations, instruction files, and skills to the existing install marker instead of replacing them. The marker therefore keeps every installed location reversible through one later `drawbore uninstall`.
 
 ### Install marker fields
 
@@ -82,8 +82,8 @@ Drawbore writes `.drawbore-install.json` at the project root. The file is reposi
 | `installedAt` | string | ISO 8601 timestamp of the install or refresh that wrote the marker. |
 | `namespace` | string | Ownership namespace for the installed skills; Drawbore uses `drawbore`. |
 | `skills` | string array | Names of the skills selected for this installation. A legacy marker without `skillSelectionByLocation` keeps its recorded `skillsByLocation` sets unchanged and is not widened automatically. |
-| `skillsByLocation` | object | Maps each harness location in `locations` to the skill names installed there. `update` and `uninstall` use this map so a later `init` with a different skill subset cannot widen or narrow the ownership recorded for an earlier location. |
-| `skillSelectionByLocation` | object | Maps each harness location to `full` or `subset`. A `full` location follows the package's current complete skill set and receives skills added by later versions during `update`; a `subset` location keeps only its recorded skills. Markers created before this field existed keep their recorded set and are not widened automatically. The keys must be supported harness locations and the values must be `full` or `subset`; `init`, `update`, and `uninstall` reject malformed values before changing anything. |
+| `skillsByLocation` | object | Maps each harness location in `locations` to the skill names installed there. `update` and `uninstall` use this map so a later `install` with a different skill subset cannot widen or narrow the ownership recorded for an earlier location. |
+| `skillSelectionByLocation` | object | Maps each harness location to `full` or `subset`. A `full` location follows the package's current complete skill set and receives skills added by later versions during `update`; a `subset` location keeps only its recorded skills. Markers created before this field existed keep their recorded set and are not widened automatically. The keys must be supported harness locations and the values must be `full` or `subset`; `install`, `update`, and `uninstall` reject malformed values before changing anything. |
 | `locations` | string array | Harness directories containing the installed skills. Each value must be one of `.agents`, `.claude`, `.codex`, `.cursor`, `.omp`, `.opencode`. |
 | `notebook` | string or `null` | The notebook directory when this installation created or refreshed it, or `null` when the installation did not manage a notebook. Drawbore uses `.drawbore`. |
 | `instructions` | string array | Instruction files that received the Drawbore block. Each value must be `AGENTS.md` or `CLAUDE.md`. |
@@ -116,7 +116,7 @@ npx drawbore check --fix
 npx drawbore update
 ```
 
-`drawbore update` re-copies the package's skills into the locations recorded in `.drawbore-install.json` — preserving locally modified files, same rules as `init` — re-applies the Drawbore block to the recorded instruction files, and refreshes the marker. It never creates a notebook and never prompts for locations; it works from the existing install marker.
+`drawbore update` re-copies the package's skills into the locations recorded in `.drawbore-install.json` — preserving locally modified files, same rules as `install` — re-applies the Drawbore block to the recorded instruction files, and refreshes the marker. It never creates a notebook and never prompts for locations; it works from the existing install marker.
 
 A location installed with the full skill set receives skills added by newer package versions. A location installed with `--skills` keeps that explicit subset; `update` never widens it.
 

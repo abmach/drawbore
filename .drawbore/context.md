@@ -11,7 +11,7 @@ Durable, curated project context for AI-assisted software development. Drawbore 
 
 ## Architecture and relationships
 
-- **`bin/drawbore.js`** — CLI: `init` (interactive or flags), `update` (`--dry-run`, `--check`, `--force`), `check` (`--json`, `--strict`, `--fix`), and `uninstall` (`--dry-run`, `--purge`). One install scope: the project root, recorded in a tracked `.drawbore-install.json`.
+- **`bin/drawbore.js`** — CLI: `install` (interactive or flags), `update` (`--dry-run`, `--check`, `--force`), `check` (`--json`, `--strict`, `--fix`), and `uninstall` (`--dry-run`, `--purge`). One install scope: the project root, recorded in a tracked `.drawbore-install.json`.
 - **`lib/`** — the installer is split by concern: `constants.js` (harness locations, instruction files, marker filenames), `fs-utils.js` (filesystem primitives, `InstallTargetError`), `marker.js` (`.drawbore-install.json` read/validate/write), `skills.js` (skill copy, drift, removal, ownership), `instructions.js` (instruction-block splice), `notebook.js` (`.drawbore/` create/purge), `project.js` (project discovery, package data). `index.js` re-exports the public API unchanged.
 - **`lib/checker.js`** — structural linter over `.drawbore/` records.
 - **`lib/prompts.js`** — interactive UI (checkbox prompts, readline fallback).

@@ -64,7 +64,7 @@ const packageData = await loadPackageData();
 const command = args[0];
 
 // --help is scoped to the invoked command: `drawbore check --help` prints check
-// usage, `drawbore init --help` prints init help, bare `drawbore --help` prints
+// usage, `drawbore install --help` prints install help, bare `drawbore --help` prints
 // the top-level help. --version always prints the package version regardless of
 // command, since the version is the same for every subcommand.
 if (args.includes("--help") || args.includes("-h")) {
@@ -114,16 +114,16 @@ await run(async () => {
     // Bare `drawbore` is a help request, not an error worth a one-line usage.
     printHelp(packageData.version);
     process.exit(2);
-  } else if (command !== "init") {
+  } else if (command !== "install") {
     console.error(`Unknown command: ${command}`);
-    console.error("Usage: drawbore init | drawbore update | drawbore check | drawbore uninstall");
+    console.error("Usage: drawbore install | drawbore update | drawbore check | drawbore uninstall");
     process.exit(2);
   } else {
-    await runInit(packageData);
+    await runInstall(packageData);
   }
 });
 
-async function runInit(packageData) {
+async function runInstall(packageData) {
   let plan;
   try {
     plan = parseExplicitOptions(args.slice(1), packageData);
@@ -136,7 +136,7 @@ async function runInit(packageData) {
   const inspection = await inspectProject(root, packageData);
   const ui = createUi();
 
-  // The existing marker decides what a later `init` keeps owning, so it is
+  // The existing marker decides what a later `install` keeps owning, so it is
   // read and validated before the first write. A corrupt marker or an invalid
   // destination must not be discovered only after skills or instruction files
   // have already changed.
@@ -152,7 +152,7 @@ async function runInit(packageData) {
   // decision behind them, so print the plan and ask for explicit flags.
   if (!plan && !ui.isInteractive) {
     console.error("Drawbore needs explicit flags when stdin is not a terminal.");
-    console.error("Usage: drawbore init --location <dir> [--notebook|--no-notebook] [--instruction <file>|--no-instruction] [--skills <list>] [--yes]");
+    console.error("Usage: drawbore install --location <dir> [--notebook|--no-notebook] [--instruction <file>|--no-instruction] [--skills <list>] [--yes]");
     process.exit(2);
   }
 
@@ -253,8 +253,8 @@ async function runInit(packageData) {
 }
 
 // `drawbore update` refreshes an existing install: re-copies the package's
-// skills (preserving locally-modified ones, same rules as init), re-applies the
-// instruction block, and refreshes the install marker. Unlike init it never
+// skills (preserving locally-modified ones, same rules as install), re-applies the
+// instruction block, and refreshes the install marker. Unlike install it never
 // creates a notebook or asks where to install — it works from the existing
 // install marker.
 
@@ -277,7 +277,7 @@ async function runUpdate(options, packageData) {
   assertMarkerSkillSelection(marker);
 
   if (locations.length === 0) {
-    console.error("No existing Drawbore install found. Run `drawbore init` first.");
+    console.error("No existing Drawbore install found. Run `drawbore install` first.");
     process.exit(1);
   }
 
@@ -288,7 +288,7 @@ async function runUpdate(options, packageData) {
   const instructionFiles = await assertMarkerInstructions(root, marker);
 
   // The marker records what the user asked for: a full selection follows the
-  // package's current skill set, while `init --skills` installs a fixed subset
+  // package's current skill set, while `install --skills` installs a fixed subset
   // that `update` must not widen. A marker without selection metadata is
   // interpreted from its recorded set and the package's skill introduction
   // versions.
@@ -329,7 +329,7 @@ async function runUpdate(options, packageData) {
       skillHashes[location] = result.hashes;
     }
   } catch (error) {
-    // `init` already turns this into a readable message; update must not dump
+    // `install` already turns this into a readable message; update must not dump
     // the stack at a user who only needs the --force hint.
     if (error instanceof SkillConflictError) {
       console.error(error.message);
@@ -345,7 +345,7 @@ async function runUpdate(options, packageData) {
   }
 
   // A refresh keeps the recorded notebook: `update` never creates one, and
-  // nulling the field would erase the record a previous `init` wrote.
+  // nulling the field would erase the record a previous `install` wrote.
   const notebook = typeof marker.notebook === "string" ? marker.notebook : null;
   await writeInstallMarker(
     root,
@@ -399,7 +399,7 @@ async function runUninstall(options, packageData) {
   assertMarkerSkillSelection(marker);
 
   if (locations.length === 0) {
-    console.error("No Drawbore install found. Run `drawbore init` first.");
+    console.error("No Drawbore install found. Run `drawbore install` first.");
     process.exit(1);
   }
 
@@ -692,14 +692,14 @@ function printHelp(version) {
   console.log(`Drawbore ${version}
 
 Usage:
-  drawbore init [options]
+  drawbore install [options]
   drawbore update [--dry-run] [--check] [--force]
   drawbore check [--json] [--strict] [--fix]
   drawbore uninstall [--dry-run] [--purge]
   drawbore --version
   drawbore --help
 
-init options:
+install options:
   --location <dir>      Harness location to install into (repeatable).
                         One of: .agents, .claude, .codex, .cursor, .omp, .opencode.
   --notebook            Create or refresh the .drawbore templates.

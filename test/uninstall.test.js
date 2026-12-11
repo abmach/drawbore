@@ -27,7 +27,7 @@ function run(root, args) {
 }
 
 async function installed(root) {
-  assert.equal(run(root, ["init", "--location", ".agents", "--notebook", "--instruction", "AGENTS.md", "--yes"]).status, 0);
+  assert.equal(run(root, ["install", "--location", ".agents", "--notebook", "--instruction", "AGENTS.md", "--yes"]).status, 0);
 }
 
 test("uninstall removes owned skills, the instruction block, and the marker, and keeps the notebook", async () => {
@@ -173,7 +173,7 @@ test("uninstall removes an instruction file the installer created, keeps a pre-e
   }
 });
 
-test("rerunning init preserves instruction ownership metadata", async () => {
+test("rerunning install preserves instruction ownership metadata", async () => {
   const created = await project();
   try {
     await installed(created);
@@ -182,7 +182,7 @@ test("rerunning init preserves instruction ownership metadata", async () => {
     const first = JSON.parse(await readFile(markerPath, "utf8"));
     assert.deepEqual(first.existedBefore, []);
 
-    assert.equal(run(created, ["init", "--location", ".agents", "--notebook", "--instruction", "AGENTS.md", "--yes"]).status, 0);
+    assert.equal(run(created, ["install", "--location", ".agents", "--notebook", "--instruction", "AGENTS.md", "--yes"]).status, 0);
 
     const second = JSON.parse(await readFile(markerPath, "utf8"));
     assert.deepEqual(second.existedBefore, []);
@@ -203,7 +203,7 @@ test("rerunning init preserves instruction ownership metadata", async () => {
     const first = JSON.parse(await readFile(markerPath, "utf8"));
     assert.deepEqual(first.existedBefore, ["AGENTS.md"]);
 
-    assert.equal(run(preExisting, ["init", "--location", ".agents", "--notebook", "--instruction", "AGENTS.md", "--yes"]).status, 0);
+    assert.equal(run(preExisting, ["install", "--location", ".agents", "--notebook", "--instruction", "AGENTS.md", "--yes"]).status, 0);
 
     const second = JSON.parse(await readFile(markerPath, "utf8"));
     assert.deepEqual(second.existedBefore, ["AGENTS.md"]);
@@ -269,11 +269,11 @@ test("a marker written before existedBefore keeps a block-only instruction file"
   }
 });
 
-test("sequential inits keep every installed location reversible", async () => {
+test("sequential installs keep every installed location reversible", async () => {
   const root = await project();
   try {
-    assert.equal(run(root, ["init", "--location", ".agents", "--no-notebook", "--yes"]).status, 0);
-    assert.equal(run(root, ["init", "--location", ".cursor", "--no-notebook", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--location", ".agents", "--no-notebook", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--location", ".cursor", "--no-notebook", "--yes"]).status, 0);
 
     const marker = JSON.parse(await readFile(path.join(root, ".drawbore-install.json"), "utf8"));
     assert.deepEqual(marker.locations, [".agents", ".cursor"]);
@@ -291,8 +291,8 @@ test("sequential inits keep every installed location reversible", async () => {
 test("different skill subsets per location survive update and uninstall", async () => {
   const root = await project();
   try {
-    assert.equal(run(root, ["init", "--location", ".agents", "--no-notebook", "--no-instruction", "--skills", "discover", "--yes"]).status, 0);
-    assert.equal(run(root, ["init", "--location", ".cursor", "--no-notebook", "--no-instruction", "--skills", "record", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--location", ".agents", "--no-notebook", "--no-instruction", "--skills", "discover", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--location", ".cursor", "--no-notebook", "--no-instruction", "--skills", "record", "--yes"]).status, 0);
 
     const markerPath = path.join(root, ".drawbore-install.json");
     let marker = JSON.parse(await readFile(markerPath, "utf8"));

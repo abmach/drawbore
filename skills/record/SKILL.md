@@ -1,12 +1,12 @@
 ---
 name: record
-description: Use this skill in a project with a Drawbore notebook (`.drawbore/index.md` at the repository root) when durable project knowledge crystallizes and should be recorded with developer confirmation, including glossary terms, principles, consequential decisions, current system behavior, technical choices, or the durable consequences of a Change Brief. Also use when the developer says to remember, register, amend, or supersede project context. If it is missing, do not create it — run `npx drawbore init`.
+description: Use this skill in a project with a Drawbore notebook (`.drawbore/index.md` at the repository root) when durable project knowledge crystallizes and should be recorded with developer confirmation, including glossary terms, principles, consequential decisions, current system behavior, technical choices, or the durable consequences of a Change Brief. Also use when the developer says to remember, register, amend, or supersede project context. If it is missing, do not create it — run `npx drawbore install`.
 license: MIT
 ---
 
 # Record durable context
 
-Requires `.drawbore/index.md` at the repository root. If it is absent, stop: this project is not initialized with Drawbore. Do not create the notebook or any record — tell the developer to run `npx drawbore init` and offer to continue afterwards.
+Requires `.drawbore/index.md` at the repository root. If it is absent, stop: this project is not initialized with Drawbore. Do not create the notebook or any record — tell the developer to run `npx drawbore install` and offer to continue afterwards.
 
 Record only knowledge that should influence future work. Keep curated truth compact, evidence-backed, and under the developer's control.
 

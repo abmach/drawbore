@@ -21,10 +21,10 @@ function run(root, args) {
   });
 }
 
-test("bare init in a non-TTY refuses and installs nothing", async () => {
+test("bare install in a non-TTY refuses and installs nothing", async () => {
   const root = await repo();
   try {
-    const result = run(root, ["init"]);
+    const result = run(root, ["install"]);
     assert.equal(result.status, 2, result.stderr);
     assert.match(result.stderr, /needs explicit flags/);
     await assert.rejects(readFile(path.join(root, ".agents", "skills", "discover", "SKILL.md")));
@@ -55,7 +55,7 @@ test("--help lists the commands and flags", async () => {
     const result = run(root, ["--help"]);
     assert.equal(result.status, 0);
     for (const expected of [
-      "drawbore init",
+      "drawbore install",
       "drawbore update",
       "drawbore check",
       "--location",
@@ -80,25 +80,29 @@ test("bare drawbore prints the full help; an unknown command is rejected", async
   try {
     const bare = run(root, []);
     assert.equal(bare.status, 2);
-    assert.match(bare.stdout, /Usage:\n  drawbore init/);
-    assert.match(bare.stdout, /init options:/);
+    assert.match(bare.stdout, /Usage:\n  drawbore install/);
+    assert.match(bare.stdout, /install options:/);
 
     const unknown = run(root, ["bogus"]);
     assert.equal(unknown.status, 2);
     assert.match(unknown.stderr, /Unknown command: bogus/);
+
+    const oldVerb = run(root, ["init"]);
+    assert.equal(oldVerb.status, 2);
+    assert.match(oldVerb.stderr, /Unknown command: init/);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
 });
 
-test("init installs the selected harness skills, notebook, and instruction block", async () => {
+test("install installs the selected harness skills, notebook, and instruction block", async () => {
   const root = await repo();
   try {
     const unrelated = path.join(root, "README.md");
     await writeFile(unrelated, "# Keep me\n");
 
     const result = run(root, [
-      "init",
+      "install",
       "--location", ".agents",
       "--notebook",
       "--instruction", "AGENTS.md",
@@ -125,10 +129,10 @@ test("init installs the selected harness skills, notebook, and instruction block
   }
 });
 
-test("init supports the --yes defaults and the --skills subset", async () => {
+test("install supports the --yes defaults and the --skills subset", async () => {
   const root = await repo();
   try {
-    const result = run(root, ["init", "--yes", "--skills", "record,frame"]);
+    const result = run(root, ["install", "--yes", "--skills", "record,frame"]);
     assert.equal(result.status, 0, result.stderr);
 
     await readFile(path.join(root, ".agents", "skills", "record", "SKILL.md"));
@@ -141,10 +145,10 @@ test("init supports the --yes defaults and the --skills subset", async () => {
   }
 });
 
-test("init --skills brainstorm installs only the brainstorm skill", async () => {
+test("install --skills brainstorm installs only the brainstorm skill", async () => {
   const root = await repo();
   try {
-    const result = run(root, ["init", "--yes", "--skills", "brainstorm"]);
+    const result = run(root, ["install", "--yes", "--skills", "brainstorm"]);
     assert.equal(result.status, 0, result.stderr);
 
     await readFile(path.join(root, ".agents", "skills", "brainstorm", "SKILL.md"));
@@ -155,25 +159,25 @@ test("init --skills brainstorm installs only the brainstorm skill", async () => 
   }
 });
 
-test("rerunning init preserves a locally edited skill", async () => {
+test("rerunning install preserves a locally edited skill", async () => {
   const root = await repo();
   try {
-    assert.equal(run(root, ["init", "--location", ".agents", "--notebook"]).status, 0);
+    assert.equal(run(root, ["install", "--location", ".agents", "--notebook"]).status, 0);
 
     const skill = path.join(root, ".agents", "skills", "discover", "SKILL.md");
     await writeFile(skill, "# Local customization\n");
 
-    assert.equal(run(root, ["init", "--location", ".agents", "--notebook"]).status, 0);
+    assert.equal(run(root, ["install", "--location", ".agents", "--notebook"]).status, 0);
     assert.equal(await readFile(skill, "utf8"), "# Local customization\n");
   } finally {
     await rm(root, { recursive: true, force: true });
   }
 });
 
-test("init rejects unknown options without installing anything", async () => {
+test("install rejects unknown options without installing anything", async () => {
   const root = await repo();
   try {
-    const result = run(root, ["init", "--location", ".agents", "--bogus"]);
+    const result = run(root, ["install", "--location", ".agents", "--bogus"]);
     assert.equal(result.status, 2);
     assert.match(result.stderr, /Unknown option: --bogus/);
     await assert.rejects(readFile(path.join(root, ".agents", "skills", "discover", "SKILL.md")));
@@ -185,7 +189,7 @@ test("init rejects unknown options without installing anything", async () => {
 test("update adds newly shipped skills to a full install but not to an explicit subset", async () => {
   const root = await repo();
   try {
-    assert.equal(run(root, ["init", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--yes"]).status, 0);
 
     const markerPath = path.join(root, ".drawbore-install.json");
     const marker = JSON.parse(await readFile(markerPath, "utf8"));
@@ -203,7 +207,7 @@ test("update adds newly shipped skills to a full install but not to an explicit 
 
     const subsetRoot = await repo();
     try {
-      assert.equal(run(subsetRoot, ["init", "--yes", "--skills", "discover"]).status, 0);
+      assert.equal(run(subsetRoot, ["install", "--yes", "--skills", "discover"]).status, 0);
       const subsetMarkerPath = path.join(subsetRoot, ".drawbore-install.json");
       const subsetMarker = JSON.parse(await readFile(subsetMarkerPath, "utf8"));
       assert.equal(subsetMarker.skillSelectionByLocation[".agents"], "subset");
@@ -223,7 +227,7 @@ test("update adds newly shipped skills to a full install but not to an explicit 
 test("update keeps legacy markers at their recorded skill set", async () => {
   const root = await repo();
   try {
-    assert.equal(run(root, ["init", "--yes", "--skills", "discover"]).status, 0);
+    assert.equal(run(root, ["install", "--yes", "--skills", "discover"]).status, 0);
 
     const markerPath = path.join(root, ".drawbore-install.json");
     const marker = JSON.parse(await readFile(markerPath, "utf8"));
@@ -245,7 +249,7 @@ test("update keeps legacy markers at their recorded skill set", async () => {
 test("malformed skill selection metadata is rejected before mutation", async () => {
   const root = await repo();
   try {
-    assert.equal(run(root, ["init", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--yes"]).status, 0);
 
     const markerPath = path.join(root, ".drawbore-install.json");
     const marker = JSON.parse(await readFile(markerPath, "utf8"));
@@ -288,7 +292,7 @@ test("malformed skill selection metadata is rejected before mutation", async () 
 test("update refreshes skills and preserves locally-modified ones", async () => {
   const root = await repo();
   try {
-    assert.equal(run(root, ["init", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--yes"]).status, 0);
 
     const skill = path.join(root, ".agents", "skills", "recall", "SKILL.md");
     await writeFile(skill, "# Local customization\n");
@@ -305,7 +309,7 @@ test("update refreshes skills and preserves locally-modified ones", async () => 
 test("update --check reports drift without writing", async () => {
   const root = await repo();
   try {
-    assert.equal(run(root, ["init", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--yes"]).status, 0);
     assert.equal(run(root, ["update", "--check"]).status, 0);
 
     const frame = path.join(root, ".agents", "skills", "frame");
@@ -323,7 +327,7 @@ test("update --check reports drift without writing", async () => {
 test("update rejects unknown options with exit 2", async () => {
   const root = await repo();
   try {
-    assert.equal(run(root, ["init", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--yes"]).status, 0);
     const result = run(root, ["update", "--bogus"]);
     assert.equal(result.status, 2);
     assert.match(result.stderr, /Unknown option for update: --bogus/);
@@ -332,10 +336,10 @@ test("update rejects unknown options with exit 2", async () => {
   }
 });
 
-test("init --dry-run prints the plan without writing anything", async () => {
+test("install --dry-run prints the plan without writing anything", async () => {
   const root = await repo();
   try {
-    const result = run(root, ["init", "--dry-run", "--yes"]);
+    const result = run(root, ["install", "--dry-run", "--yes"]);
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /Dry run/);
     assert.match(result.stdout, /Would install/);
@@ -493,15 +497,15 @@ test("check rejects unknown options with exit 2", async () => {
   }
 });
 
-test("init, update, and uninstall refuse a harness location symlinked outside the project", async () => {
+test("install, update, and uninstall refuse a harness location symlinked outside the project", async () => {
   const outside = await mkdtemp(path.join(os.tmpdir(), "drawbore-location-symlink-"));
   const root = await repo();
   try {
     await symlink(outside, path.join(root, ".agents"), "dir");
 
-    const init = run(root, ["init", "--location", ".agents", "--no-notebook", "--no-instruction", "--yes"]);
-    assert.equal(init.status, 1);
-    assert.match(init.stderr, /path resolves outside the project/);
+    const installResult = run(root, ["install", "--location", ".agents", "--no-notebook", "--no-instruction", "--yes"]);
+    assert.equal(installResult.status, 1);
+    assert.match(installResult.stderr, /path resolves outside the project/);
     assert.deepEqual(await readdir(outside), []);
 
     const marker = {
@@ -530,16 +534,16 @@ test("init, update, and uninstall refuse a harness location symlinked outside th
   }
 });
 
-test("init refuses a skill directory symlinked outside the project", async () => {
+test("install refuses a skill directory symlinked outside the project", async () => {
   const outside = await mkdtemp(path.join(os.tmpdir(), "drawbore-skill-symlink-"));
   const root = await repo();
   try {
     await mkdir(path.join(root, ".omp", "skills"), { recursive: true });
     await symlink(outside, path.join(root, ".omp", "skills", "record"), "dir");
 
-    const init = run(root, ["init", "--location", ".omp", "--no-notebook", "--no-instruction", "--yes"]);
-    assert.equal(init.status, 1, init.stderr);
-    assert.match(init.stderr, /path resolves outside the project/);
+    const installResult = run(root, ["install", "--location", ".omp", "--no-notebook", "--no-instruction", "--yes"]);
+    assert.equal(installResult.status, 1, installResult.stderr);
+    assert.match(installResult.stderr, /path resolves outside the project/);
     assert.deepEqual(await readdir(outside), []);
   } finally {
     await rm(outside, { recursive: true, force: true });
@@ -547,16 +551,16 @@ test("init refuses a skill directory symlinked outside the project", async () =>
   }
 });
 
-test("init refuses a nested skill path symlinked outside the project", async () => {
+test("install refuses a nested skill path symlinked outside the project", async () => {
   const outside = await mkdtemp(path.join(os.tmpdir(), "drawbore-skill-nested-symlink-"));
   const root = await repo();
   try {
     await mkdir(path.join(root, ".omp", "skills", "record"), { recursive: true });
     await symlink(outside, path.join(root, ".omp", "skills", "record", "references"), "dir");
 
-    const init = run(root, ["init", "--location", ".omp", "--skills", "record", "--no-notebook", "--no-instruction", "--yes"]);
-    assert.equal(init.status, 1, init.stderr);
-    assert.match(init.stderr, /path resolves outside the project/);
+    const installResult = run(root, ["install", "--location", ".omp", "--skills", "record", "--no-notebook", "--no-instruction", "--yes"]);
+    assert.equal(installResult.status, 1, installResult.stderr);
+    assert.match(installResult.stderr, /path resolves outside the project/);
     assert.deepEqual(await readdir(outside), []);
   } finally {
     await rm(outside, { recursive: true, force: true });
@@ -564,15 +568,15 @@ test("init refuses a nested skill path symlinked outside the project", async () 
   }
 });
 
-test("init refuses a notebook directory symlinked outside the project", async () => {
+test("install refuses a notebook directory symlinked outside the project", async () => {
   const outside = await mkdtemp(path.join(os.tmpdir(), "drawbore-notebook-symlink-"));
   const root = await repo();
   try {
     await symlink(outside, path.join(root, ".drawbore"), "dir");
 
-    const init = run(root, ["init", "--location", ".omp", "--notebook", "--no-instruction", "--yes"]);
-    assert.equal(init.status, 1, init.stderr);
-    assert.match(init.stderr, /path resolves outside the project/);
+    const installResult = run(root, ["install", "--location", ".omp", "--notebook", "--no-instruction", "--yes"]);
+    assert.equal(installResult.status, 1, installResult.stderr);
+    assert.match(installResult.stderr, /path resolves outside the project/);
     assert.deepEqual(await readdir(outside), []);
   } finally {
     await rm(outside, { recursive: true, force: true });
@@ -586,7 +590,7 @@ test("update and uninstall refuse a marker instruction symlinked outside the pro
   try {
     const victim = path.join(outside, "AGENTS.md");
     await writeFile(victim, "private notes\n");
-    assert.equal(run(root, ["init", "--location", ".agents", "--no-notebook", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--location", ".agents", "--no-notebook", "--yes"]).status, 0);
 
     const markerPath = path.join(root, ".drawbore-install.json");
     const marker = JSON.parse(await readFile(markerPath, "utf8"));
@@ -617,7 +621,7 @@ test("update and uninstall refuse a marker instruction under a symlinked ancesto
     await mkdir(path.join(outside, "nested"), { recursive: true });
     const victim = path.join(outside, "nested", "AGENTS.md");
     await writeFile(victim, "private notes\n");
-    assert.equal(run(root, ["init", "--location", ".agents", "--no-notebook", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--location", ".agents", "--no-notebook", "--yes"]).status, 0);
 
     const markerPath = path.join(root, ".drawbore-install.json");
     const marker = JSON.parse(await readFile(markerPath, "utf8"));
@@ -657,10 +661,10 @@ test("a malformed install marker is reported instead of treated as no install", 
   }
 });
 
-test("explicit init supports skills-only installs", async () => {
+test("explicit install supports skills-only installs", async () => {
   const root = await repo();
   try {
-    const result = run(root, ["init", "--location", ".agents", "--no-notebook", "--no-instruction", "--yes"]);
+    const result = run(root, ["install", "--location", ".agents", "--no-notebook", "--no-instruction", "--yes"]);
     assert.equal(result.status, 0, result.stderr);
     await readFile(path.join(root, ".agents", "skills", "discover", "SKILL.md"));
     await assert.rejects(readFile(path.join(root, ".drawbore", "index.md")));
@@ -670,14 +674,14 @@ test("explicit init supports skills-only installs", async () => {
   }
 });
 
-test("init rejects contradictory notebook and instruction flags", async () => {
+test("install rejects contradictory notebook and instruction flags", async () => {
   const root = await repo();
   try {
-    const notebook = run(root, ["init", "--notebook", "--no-notebook", "--yes"]);
+    const notebook = run(root, ["install", "--notebook", "--no-notebook", "--yes"]);
     assert.equal(notebook.status, 2);
     assert.match(notebook.stderr, /--notebook and --no-notebook cannot be combined/);
 
-    const instruction = run(root, ["init", "--instruction", "AGENTS.md", "--no-instruction", "--yes"]);
+    const instruction = run(root, ["install", "--instruction", "AGENTS.md", "--no-instruction", "--yes"]);
     assert.equal(instruction.status, 2);
     assert.match(instruction.stderr, /--instruction and --no-instruction cannot be combined/);
   } finally {
@@ -685,12 +689,12 @@ test("init rejects contradictory notebook and instruction flags", async () => {
   }
 });
 
-test("init refuses a corrupt marker before writing anything", async () => {
+test("install refuses a corrupt marker before writing anything", async () => {
   const root = await repo();
   try {
     await writeFile(path.join(root, ".drawbore-install.json"), "{not json\n");
 
-    const result = run(root, ["init", "--location", ".agents", "--no-notebook", "--yes"]);
+    const result = run(root, ["install", "--location", ".agents", "--no-notebook", "--yes"]);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /marker .* is malformed/);
     await assert.rejects(readFile(path.join(root, ".agents", "skills", "discover", "SKILL.md")));
@@ -783,11 +787,11 @@ test("update rejects marker locations outside the supported set", async () => {
   }
 });
 
-test("update keeps the skill subset recorded at init", async () => {
+test("update keeps the skill subset recorded at install", async () => {
   const root = await repo();
   const markerPath = path.join(root, ".drawbore-install.json");
   try {
-    assert.equal(run(root, ["init", "--skills", "discover", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--skills", "discover", "--yes"]).status, 0);
 
     const result = run(root, ["update"]);
 
@@ -803,7 +807,7 @@ test("update keeps the recorded notebook", async () => {
   const root = await repo();
   const markerPath = path.join(root, ".drawbore-install.json");
   try {
-    assert.equal(run(root, ["init", "--notebook", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--notebook", "--yes"]).status, 0);
     assert.equal(JSON.parse(await readFile(markerPath, "utf8")).notebook, ".drawbore");
 
     const result = run(root, ["update"]);
@@ -819,7 +823,7 @@ test("update reports an ownership conflict without a stack trace", async () => {
   const root = await repo();
   const foreign = path.join(root, ".agents", "skills", "frame");
   try {
-    assert.equal(run(root, ["init", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--yes"]).status, 0);
     await rm(foreign, { recursive: true, force: true });
     await mkdir(foreign, { recursive: true });
     await writeFile(path.join(foreign, "SKILL.md"), "# foreign\n");
@@ -838,7 +842,7 @@ test("update reports an ownership conflict without a stack trace", async () => {
 test("update --check reports a modified skill and a missing one", async () => {
   const root = await repo();
   try {
-    assert.equal(run(root, ["init", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--yes"]).status, 0);
     await writeFile(path.join(root, ".agents", "skills", "recall", "SKILL.md"), "# Local customization\n");
     await rm(path.join(root, ".agents", "skills", "release"), { recursive: true, force: true });
 
@@ -870,14 +874,14 @@ test("check --json --fix emits one parseable document", async () => {
   }
 });
 
-test("init leaves nothing behind when a later location conflicts", async () => {
+test("install leaves nothing behind when a later location conflicts", async () => {
   const root = await repo();
   const foreign = path.join(root, ".cursor", "skills", "frame");
   try {
     await mkdir(foreign, { recursive: true });
     await writeFile(path.join(foreign, "SKILL.md"), "# foreign\n");
 
-    const result = run(root, ["init", "--location", ".agents,.cursor", "--yes"]);
+    const result = run(root, ["install", "--location", ".agents,.cursor", "--yes"]);
 
     assert.equal(result.status, 1);
     assert.match(result.stderr, /will not overwrite skills it does not own/);
@@ -899,7 +903,7 @@ test("update and uninstall refuse a marker instruction file outside the project"
   try {
     const victim = path.join(outside, "AGENTS.md");
     await writeFile(victim, "private notes\n");
-    assert.equal(run(root, ["init", "--location", ".agents", "--notebook", "--yes"]).status, 0);
+    assert.equal(run(root, ["install", "--location", ".agents", "--notebook", "--yes"]).status, 0);
 
     const markerPath = path.join(root, ".drawbore-install.json");
     const marker = JSON.parse(await readFile(markerPath, "utf8"));
@@ -925,13 +929,13 @@ test("update and uninstall refuse a marker instruction file outside the project"
   }
 });
 
-test("init reports a file where a skill directory belongs instead of crashing", async () => {
+test("install reports a file where a skill directory belongs instead of crashing", async () => {
   const root = await repo();
   try {
     await mkdir(path.join(root, ".agents", "skills"), { recursive: true });
     await writeFile(path.join(root, ".agents", "skills", "recall"), "not a directory\n");
 
-    const result = run(root, ["init", "--yes"]);
+    const result = run(root, ["install", "--yes"]);
 
     assert.equal(result.status, 1);
     assert.match(result.stderr, /a file sits where the skill directory belongs/);
@@ -945,13 +949,13 @@ test("init reports a file where a skill directory belongs instead of crashing", 
   }
 });
 
-test("init reports an unwritable destination without a stack trace", async () => {
+test("install reports an unwritable destination without a stack trace", async () => {
   const root = await repo();
   try {
     await mkdir(path.join(root, ".agents"), { recursive: true });
     await writeFile(path.join(root, ".agents", "skills"), "a file, not a directory\n");
 
-    const result = run(root, ["init", "--yes"]);
+    const result = run(root, ["install", "--yes"]);
 
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Cannot install into \.agents\/skills/);

@@ -16,11 +16,11 @@ const TRIGGER = "in a project with a Drawbore notebook (`.drawbore/index.md` at 
 const READ_CLAUSE = "If it is missing, the project is not initialized.";
 
 // `frame` and `record` write into `.drawbore/`; without this they could
-// bootstrap a notebook in a project that never ran `drawbore init`.
-const WRITE_CLAUSE = "If it is missing, do not create it — run `npx drawbore init`.";
+// bootstrap a notebook in a project that never ran `drawbore install`.
+const WRITE_CLAUSE = "If it is missing, do not create it — run `npx drawbore install`.";
 
 const BODY_CLAUSE =
-  "Requires `.drawbore/index.md` at the repository root. If it is absent, stop: this project is not initialized with Drawbore. Do not create the notebook or any record — tell the developer to run `npx drawbore init` and offer to continue afterwards.";
+  "Requires `.drawbore/index.md` at the repository root. If it is absent, stop: this project is not initialized with Drawbore. Do not create the notebook or any record — tell the developer to run `npx drawbore install` and offer to continue afterwards.";
 
 // Skills that read or write the notebook. `discover` bootstraps it, and
 // `brainstorm`, `review`, `release`, and `init-project` work without one.
