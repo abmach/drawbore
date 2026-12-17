@@ -352,6 +352,24 @@ test("install --dry-run prints the plan without writing anything", async () => {
   }
 });
 
+test("install --dry-run reports ownership conflicts", async () => {
+  const root = await repo();
+  const foreign = path.join(root, ".agents", "skills", "frame");
+  try {
+    assert.equal(run(root, ["install", "--yes"]).status, 0);
+    await rm(foreign, { recursive: true, force: true });
+    await mkdir(foreign, { recursive: true });
+    await writeFile(path.join(foreign, "SKILL.md"), "# foreign\n");
+
+    const result = run(root, ["install", "--dry-run", "--yes"]);
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /will not overwrite skills it does not own/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("check --help prints check usage, not top-level help", async () => {
   const root = await repo();
   try {
@@ -888,6 +906,55 @@ test("install leaves nothing behind when a later location conflicts", async () =
     assert.doesNotMatch(result.stderr, /SkillConflictError/);
     await assert.rejects(readdir(path.join(root, ".agents", "skills")));
     await assert.rejects(readFile(path.join(root, ".drawbore-install.json")));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("install leaves no partial skills when an instruction file has malformed markers", async () => {
+  const root = await repo();
+  try {
+    await writeFile(path.join(root, "AGENTS.md"), "# Rules\n\n<!-- drawbore:end -->\nkeep me\n");
+
+    const result = run(root, ["install", "--location", ".agents", "--no-notebook", "--instruction", "AGENTS.md", "--yes"]);
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /malformed Drawbore markers/);
+    await assert.rejects(readdir(path.join(root, ".agents", "skills")));
+    await assert.rejects(readFile(path.join(root, ".drawbore-install.json")));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("install leaves no partial skills when the notebook path is a file", async () => {
+  const root = await repo();
+  try {
+    await writeFile(path.join(root, ".drawbore"), "not a directory\n");
+
+    const result = run(root, ["install", "--location", ".agents", "--notebook", "--no-instruction", "--yes"]);
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /exists as a file/);
+    await assert.rejects(readdir(path.join(root, ".agents", "skills")));
+    await assert.rejects(readFile(path.join(root, ".drawbore-install.json")));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("update leaves skills unchanged when an instruction file has malformed markers", async () => {
+  const root = await repo();
+  try {
+    assert.equal(run(root, ["install", "--location", ".agents", "--no-notebook", "--yes"]).status, 0);
+    await writeFile(path.join(root, "AGENTS.md"), "# Rules\n\n<!-- drawbore:end -->\nkeep me\n");
+
+    const result = run(root, ["update"]);
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /malformed Drawbore markers/);
+    await readFile(path.join(root, ".drawbore-install.json"));
+    await readFile(path.join(root, ".agents", "skills", "discover", "SKILL.md"));
   } finally {
     await rm(root, { recursive: true, force: true });
   }

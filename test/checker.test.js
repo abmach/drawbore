@@ -464,6 +464,20 @@ test("--fix aligns the front-matter id to the filename prefix", async () => {
   }
 });
 
+test("--fix preserves CRLF line endings on the rewritten id line", async () => {
+  const { root, notebook } = await notebookWith({
+    "decisions/0007-record.md": decision({ id: 6, slug: "record" }).replace(/\n/g, "\r\n"),
+  });
+  try {
+    await fixMechanical(notebook);
+    const text = await readFile(path.join(notebook, "decisions", "0007-record.md"), "utf8");
+    assert.ok(text.includes("id: 0007\r\n"), "the rewritten id line must keep its CRLF ending");
+    assert.ok(!/[^\r]\n/.test(text), "the file must not gain an LF-only line");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("--fix renumbers duplicate ids without touching bodies", async () => {
   const { root, notebook } = await notebookWith({
     "decisions/0001-first.md": decision({ id: 1, slug: "first" }),
@@ -723,6 +737,53 @@ test("angle-bracket and balanced-paren destinations with parentheses resolve", a
   });
   try {
     assert.equal((await checkNotebook(notebook)).some((f) => f.code === "W005"), false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("index links accept URI escapes, balanced parentheses, angle brackets, code spans, and references", async () => {
+  const { root, notebook } = await notebookWith({
+    "my notes.md": "# Notes\n",
+    "notes(1).md": "# Notes\n",
+    "decisions/0001-first.md": decision({ id: 1, slug: "first" }),
+  });
+  try {
+    const index = `${indexLinks("decisions/0001-first.md")}- [Notes](my%20notes.md)\n- [Paren](notes(1).md)\n- [Angle](<my notes.md>)\n- [Ref][notes]\n\n\`[Code](missing.md)\`\n\n[notes]: my%20notes.md\n`;
+    await writeFile(path.join(notebook, "index.md"), index);
+    assert.deepEqual(await checkNotebook(notebook), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("angle-bracket destinations with spaces resolve in records", async () => {
+  const { root, notebook } = await notebookWith({
+    "system.md": "# System Behavior\n\nSee [spaced](<my notes.md>).\n",
+    "my notes.md": "# Notes\n",
+    "decisions/0001-first.md": decision({ id: 1, slug: "first" }),
+  });
+  try {
+    await writeFile(path.join(notebook, "index.md"), indexLinks("decisions/0001-first.md", "<my notes.md>"));
+    assert.deepEqual(await checkNotebook(notebook), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("--fix updates an angle-bracket index link when renumbering a duplicate", async () => {
+  const { root, notebook } = await notebookWith({
+    "decisions/0001-first.md": decision({ id: 1, slug: "first" }),
+    "decisions/0001-duplicate.md": decision({ id: 1, slug: "duplicate" }),
+  });
+  try {
+    await writeFile(
+      path.join(notebook, "index.md"),
+      indexLinks("<decisions/0001-first.md>", "decisions/0001-duplicate.md"),
+    );
+    await fixMechanical(notebook);
+    const index = await readFile(path.join(notebook, "index.md"), "utf8");
+    assert.match(index, /<decisions\/0002-first\.md>/);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

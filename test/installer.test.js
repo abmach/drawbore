@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { addInstruction, createNotebook, inspectProject, installSkills, loadPackageData } from "../lib/index.js";
+import { addInstruction, createNotebook, inspectProject, installSkills, loadPackageData, removeGitignoreNote, removeInstruction } from "../lib/index.js";
 
 const packageData = await loadPackageData();
 const tempDirs = [];
@@ -172,6 +172,35 @@ test("addInstruction matches the destination's line endings", async () => {
     const crlfResult = await readFile(target, "utf8");
     assert.ok(!/[^\r]\n/.test(crlfResult), "an LF template must be converted for a CRLF file");
     assert.match(crlfResult, /Use tabs\./);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("removeInstruction preserves CRLF line endings", async () => {
+  const root = await makeProject();
+  const target = path.join(root, "AGENTS.md");
+  try {
+    await writeFile(target, "# Rules\r\n\r\nKeep this.\r\n");
+    await addInstruction(root, "AGENTS.md", packageData);
+    const result = await removeInstruction(root, "AGENTS.md", { removeEmpty: false });
+    assert.equal(result.status, "removed");
+    assert.equal(await readFile(target, "utf8"), "# Rules\r\n\r\nKeep this.\r\n");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("createNotebook matches a CRLF .gitignore's line endings", async () => {
+  const root = await makeProject();
+  try {
+    await writeFile(path.join(root, ".gitignore"), "node_modules/\r\n");
+    await createNotebook(root);
+    const gitignore = await readFile(path.join(root, ".gitignore"), "utf8");
+    assert.ok(gitignore.includes("\r\n# `.drawbore/` is tracked on purpose"));
+    assert.ok(!/[^\r]\n/.test(gitignore), "the note must not introduce LF into a CRLF file");
+    await removeGitignoreNote(root);
+    assert.equal(await readFile(path.join(root, ".gitignore"), "utf8"), "node_modules/\r\n");
   } finally {
     await rm(root, { recursive: true, force: true });
   }

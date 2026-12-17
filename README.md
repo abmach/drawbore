@@ -16,7 +16,7 @@ The installer, notebook templates, structural checker, and portable skills are i
 
 - **Durable context** — a `.drawbore/` containing purpose, scope, architecture, glossary, principles, decisions, current behavior, and technical choices.
 - **Portable skills** — `brainstorm`, `discover`, `recall`, `frame`, `record`, `review`, `init-project`, and `release`.
-- **Structural checks** — duplicate decision IDs, broken supersession, invalid records, missing headings, and stale-candidate warnings.
+- **Structural checks** — duplicate decision IDs, broken supersession, invalid records, missing headings, and advisory stale-candidate notes.
 - **Consent-aware installation** — no file is overwritten without an explicit choice; locally modified skills are preserved.
 - **Reversible installs** — `uninstall` removes the skills the install owns; skills with local edits are kept and reported rather than deleted.
 - **Provider-neutral operation** — no forge, registry, or CI provider is assumed.
@@ -153,7 +153,7 @@ npm test
 npm run check
 ```
 
-`npm run check` runs the repository's strict notebook check; warnings fail the command.
+`npm run check` runs the repository's strict notebook check; `W` warnings fail the command, while `S001` stale-candidate notes are advisory.
 
 ## License
 

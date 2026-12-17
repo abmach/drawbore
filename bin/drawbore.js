@@ -26,6 +26,9 @@ import {
   notebookDirectory,
   PromptCancelledError,
   preflightInstall,
+  preflightInstallMarker,
+  preflightInstruction,
+  preflightNotebook,
   readInstallMarker,
   readMarkerLocations,
   removeGitignoreNote,
@@ -175,11 +178,6 @@ async function runInstall(packageData) {
       console.log("Installation cancelled. Nothing was installed.");
       process.exit(0);
     }
-    if (plan?.dryRun) {
-      console.log("Dry run — nothing will be written.");
-      console.log(formatInstallResult(selectedLocations, createNotebookDirectory, instructionTargets.map((target) => target.instructionFile), [], [], { noun: "Would install", firstInstall: false }));
-      process.exit(0);
-    }
 
     const selection = plan?.skills ? { ...packageData, skills: plan.skills } : packageData;
     if (plan?.skills) {
@@ -194,6 +192,36 @@ async function runInstall(packageData) {
     const conflicts = await preflightInstall(root, selectedLocations, selection);
     if (conflicts.length > 0 && plan?.force !== true) {
       throw new SkillConflictError(conflicts);
+    }
+    await preflightInstallMarker(root);
+    if (createNotebookDirectory) await preflightNotebook(root);
+    for (const target of instructionTargets) {
+      await preflightInstruction(root, target.instructionFile);
+    }
+    if (plan?.dryRun) {
+      console.log("Dry run — nothing will be written.");
+      console.log(formatInstallResult(selectedLocations, createNotebookDirectory, instructionTargets.map((target) => target.instructionFile), [], [], { noun: "Would install", firstInstall: false }));
+      process.exit(0);
+    }
+
+    // Which instruction files the developer already had, recorded before the
+    // block is spliced in: `uninstall` keeps those, and removes only the files
+    // this run created from nothing. A rerun must preserve the first run's
+    // ownership: the block already exists, so checking after the first install
+    // would falsely classify a file Drawbore created as developer-owned.
+    const hasOwnershipMetadata = Array.isArray(existingMarker.existedBefore);
+    const previousOwned = new Set(hasOwnershipMetadata ? existingMarker.existedBefore : []);
+    const previouslyInstalled = new Set(Array.isArray(existingMarker.instructions)
+      ? existingMarker.instructions
+      : []);
+    const existedBefore = [];
+    for (const target of instructionTargets) {
+      const existed = hasOwnershipMetadata
+        ? previousOwned.has(target.instructionFile)
+          || (!previouslyInstalled.has(target.instructionFile)
+            && await instructionExists(root, target.instructionFile))
+        : await instructionExists(root, target.instructionFile);
+      if (existed) existedBefore.push(target.instructionFile);
     }
 
     const preservedSkillFiles = [];
@@ -213,25 +241,8 @@ async function runInstall(packageData) {
       notebookCreated = true;
     }
 
-    // Which instruction files the developer already had, recorded before the
-    // block is spliced in: `uninstall` keeps those, and removes only the files
-    // this run created from nothing. A rerun must preserve the first run's
-    // ownership: the block already exists, so checking after the first install
-    // would falsely classify a file Drawbore created as developer-owned.
-    const hasOwnershipMetadata = Array.isArray(existingMarker.existedBefore);
-    const previousOwned = new Set(hasOwnershipMetadata ? existingMarker.existedBefore : []);
-    const previouslyInstalled = new Set(Array.isArray(existingMarker.instructions)
-      ? existingMarker.instructions
-      : []);
-    const existedBefore = [];
     const instructionFiles = [];
     for (const target of instructionTargets) {
-      const existed = hasOwnershipMetadata
-        ? previousOwned.has(target.instructionFile)
-          || (!previouslyInstalled.has(target.instructionFile)
-            && await instructionExists(root, target.instructionFile))
-        : await instructionExists(root, target.instructionFile);
-      if (existed) existedBefore.push(target.instructionFile);
       await addInstruction(root, target.instructionFile, packageData);
       instructionFiles.push(target.instructionFile);
     }
@@ -321,6 +332,10 @@ async function runUpdate(options, packageData) {
   try {
     const conflicts = await preflightInstall(root, locations, selection);
     if (conflicts.length > 0 && !force) throw new SkillConflictError(conflicts);
+    await preflightInstallMarker(root);
+    for (const instructionFile of instructionFiles) {
+      await preflightInstruction(root, instructionFile);
+    }
 
     for (const location of locations) {
       const result = await installSkills(root, location, selection, { force });

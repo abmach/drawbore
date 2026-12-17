@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `drawbore install` and `drawbore update` validate instruction, notebook, and marker destinations before copying skills, so a malformed instruction file or a file where a directory belongs no longer leaves an unrecorded partial install.
+- `drawbore update` preserves a legacy marker's missing `existedBefore` field, so a later `uninstall` keeps a pre-existing block-only instruction file.
+- `drawbore check` accepts URI-escaped, balanced-parenthesis, and angle-bracket link destinations (including spaces) in `index.md` and records, ignores links inside inline code spans, and resolves reference-style links in `index.md`.
+- `drawbore check --fix`, instruction-block removal, and the `.gitignore` note preserve CRLF line endings.
+- `drawbore install --dry-run` reports ownership conflicts; `drawbore uninstall --dry-run` reports directories a real uninstall would prune.
+
+### Changed
+
+- `README.md` documents `S001` stale-candidate notes as advisory; `W` warnings fail `--strict`.
+- The `record` skill no longer repeats “record record”.
+
 ## [0.17.0] - 2026-12-11
 
 ### Changed

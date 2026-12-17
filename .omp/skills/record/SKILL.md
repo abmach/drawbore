@@ -61,7 +61,7 @@ For every proposed update:
 3. A turn that ends by asking the developer to choose ends in a rendered form, not in prose: put the decision in a rendered form following [one unit per form](references/questions.md), read before asking — **one decidable unit per page**, one proposal per page in one form, one submission, a free-text path for answers the options do not cover, and apply/edit/skip/discuss per unit.
 4. Preserve the developer's wording when they supply it.
 
-Do not write or delete any record record until the developer explicitly approves the displayed proposal. A request to "remember" a fact starts this workflow but does not approve unseen wording.
+Do not write or delete any record until the developer explicitly approves the displayed proposal. A request to "remember" a fact starts this workflow but does not approve unseen wording.
 
 
 ## Follow artifact rules

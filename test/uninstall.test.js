@@ -93,6 +93,22 @@ test("uninstall --dry-run writes nothing", async () => {
   }
 });
 
+test("uninstall --dry-run reports directories a real uninstall would prune", async () => {
+  const root = await project();
+  try {
+    await installed(root);
+
+    const result = run(root, ["uninstall", "--dry-run"]);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /would remove empty directory: \.agents\/skills/);
+    assert.match(result.stdout, /would remove empty directory: \.agents/);
+    await readFile(path.join(root, ".agents", "skills", "discover", "SKILL.md"));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("uninstall reports a missing install", async () => {
   const root = await project();
   try {
@@ -264,6 +280,29 @@ test("a marker written before existedBefore keeps a block-only instruction file"
 
     assert.equal(result.status, 0, result.stderr);
     assert.equal((await readFile(path.join(root, "AGENTS.md"), "utf8")).trim(), "");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("update preserves a legacy marker's unknown instruction ownership", async () => {
+  const root = await project();
+  try {
+    await writeFile(path.join(root, "AGENTS.md"), "<!-- drawbore:start -->\nblock\n<!-- drawbore:end -->\n");
+    await installed(root);
+    const markerPath = path.join(root, ".drawbore-install.json");
+    const marker = JSON.parse(await readFile(markerPath, "utf8"));
+    delete marker.existedBefore;
+    await writeFile(markerPath, `${JSON.stringify(marker, null, 2)}\n`);
+
+    const update = run(root, ["update"]);
+    assert.equal(update.status, 0, update.stderr);
+    const refreshed = JSON.parse(await readFile(markerPath, "utf8"));
+    assert.equal("existedBefore" in refreshed, false);
+
+    const uninstall = run(root, ["uninstall"]);
+    assert.equal(uninstall.status, 0, uninstall.stderr);
+    assert.equal(await readFile(path.join(root, "AGENTS.md"), "utf8"), "");
   } finally {
     await rm(root, { recursive: true, force: true });
   }
