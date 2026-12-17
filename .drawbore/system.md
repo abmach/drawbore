@@ -2,12 +2,14 @@
 
 ## Installer
 
+- `install` adds `.drawbore-update-check.json` to `.gitignore` at install time, including `--no-notebook` installs, so the update-check cache stays untracked.
 - Preflight before write: before copying any skill, `install` validates the install marker destination, the notebook destination (`.drawbore`, `decisions`, `work`, `.gitignore`), and every instruction target (containment, file/directory type, and marker pairing). A failure exits 1 with no skill copied and no marker written. `--dry-run` runs the same preflight and reports ownership conflicts. Instruction-block removal and the `.gitignore` note preserve the destination file's CRLF or LF line endings.
 - `drawbore install` — interactive (checkboxes) or flag-driven; installs skills to harness locations, creates `.drawbore/`, appends the Drawbore block to instruction files, and writes `.drawbore-install.json`. Explicit invocation accepts `--no-notebook` and `--no-instruction`, so a caller can install skills only. With no flags on a non-TTY stream it exits 2 and writes nothing. A file where a skill directory belongs is reported as a conflict, and nothing is installed. Running `install` again adds the new locations, instruction files, and skills to the existing install marker instead of replacing them, so one later `uninstall` reverses every accumulated location. The marker records each location's installed skill names in `skillsByLocation` and its selection mode in `skillSelectionByLocation`: `full` for a default install and `subset` for an explicit `--skills` install. Rerunning `install` preserves the original instruction-file ownership recorded in `existedBefore`, so a file Drawbore created from nothing is not reclassified as developer-owned.
 - Canonical containment before mutation: if a harness location, the skills destination or an installed skill path (including nested paths), or the `.drawbore` notebook destination resolves outside the project through a symlink or junction, the command reports the destination and exits 1 without copying or removing content through it.
 
 ## Update
 
+- `update` refuses to downgrade when the marker's `version` is newer than the running package unless `--allow-downgrade` is passed, and ensures `.drawbore-update-check.json` is in `.gitignore`.
 - Preflight before write: before copying any skill, `update` validates the install marker destination and every recorded instruction target (containment, file/directory type, and marker pairing). A legacy marker without `existedBefore` keeps that field absent through `update`, so a later `uninstall` keeps the instruction file rather than treating it as installer-created.
 - `drawbore update` — refreshes an existing install from the install marker: re-copies the package's skills (preserving locally modified ones), re-applies the instruction block, and refreshes the marker. It never creates a notebook and never prompts for locations. A location whose recorded selection mode is `full` receives every skill in the current package, including skills added since the marker was written; a `subset` location keeps only its recorded skills. A marker without selection metadata keeps its recorded set and is not widened.
 - Flags: `--dry-run` (preview), `--check` (drift report; exit 1 when a skill is missing, foreign, a path conflict, or modified relative to the package), `--force` (replace a skill directory owned by another package). Local modifications inside an owned skill are preserved even with `--force`.
@@ -15,11 +17,18 @@
 
 ## Uninstall
 
+- `uninstall` removes `.drawbore-update-check.json` and its `.gitignore` rule.
 - `--dry-run` reports the directories a real uninstall would prune when removing owned skills empties `<location>/skills` and `<location>`.
 - `drawbore uninstall` — reverses an install: removes the skills the install owns, the Drawbore block from each recorded instruction file, and the install marker. It never removes a skill it does not own, and a skill with local modifications is kept whole and reported. The notebook survives unless `--purge` is passed. An instruction file the installer created from nothing is deleted with its block; one the developer already had keeps its content, decided by the `existedBefore` list the marker records at install. A marker without that field keeps the file rather than guessing. When the Drawbore block is the file's only content, removal leaves an empty file for a pre-existing file and deletes a file the installer created. The `.gitignore` note is removed either way. Each harness location is checked for canonical containment before removal, so a location resolving outside the project is reported and left untouched. Malformed selection metadata is rejected before any removal.
 - Flags: `--dry-run` (preview), `--purge` (also delete `.drawbore/`).
 - An instruction file that carries only one of the two drawbore markers is left untouched and reported. `install` refuses to write such a file rather than adding a second marker pair.
 - No install recorded in the project is reported and exits 1, matching `update`. An invalid marker is reported as invalid, not as no install.
+
+## Status
+
+- `drawbore status` — read-only install status: installed version from `.drawbore-install.json`, latest engine-compatible `drawbore` version, skill drift, instruction-block drift against the running package's template, cache age, and registry source (`network`, `cache`, or `unknown`). `--json` prints one document; `--offline` skips the registry check. Exits 1 when outdated or drifted, 0 when current or unknown.
+- The latest-version result is cached for 24 hours in `.drawbore-update-check.json`; `status` writes it only when the file is ignored by `.gitignore`. Registry failures and offline mode report `unknown` without blocking.
+- The installed Drawbore instruction block tells agents to run `drawbore status --json` at session start when `.drawbore-install.json` exists; when outdated, the agent presents a form and on approval runs `npx drawbore@latest update` or `bunx drawbore@latest update` using the developer's package manager, shows the diff, and does not commit. When `drawbore` is declared in `package.json`, the form also offers an optional dependency bump.
 
 ## Checker
 

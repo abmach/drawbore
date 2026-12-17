@@ -57,6 +57,7 @@ test("--help lists the commands and flags", async () => {
     for (const expected of [
       "drawbore install",
       "drawbore update",
+      "drawbore status",
       "drawbore check",
       "--location",
       "--notebook",

@@ -20,6 +20,7 @@ Durable, curated context for this project.
   - [0010 — Record full and subset skill selections in the install marker](decisions/0010-full-and-subset-skill-selections.md) — full locations receive new skills; subsets stay fixed.
   - [0011 — Gate new capabilities on measured agent-behavior failures](decisions/0011-evidence-gated-capabilities.md) — checker codes and scoped skills work proceed on measured failures; structured retrieval does not.
   - [0012 — Re-probe skill text cold through the skill after every canonical change](decisions/0012-cold-skill-reprobe-protocol.md) — fresh agent, real skill trigger, per-dimension grading; text presence is not application.
+  - [0013 — Agent-detected updates use a read-only status command and a root cache](decisions/0013-agent-detected-updates.md) — status compares the marker with the latest package; the cache is an ignored root file.
 - [System behavior](system.md) — current shipped capabilities and contracts.
 - [Technical choices](stack.md) — current stack and architecture.
 

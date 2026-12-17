@@ -5,7 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.18.0] - 2026-12-17
+
+### Added
+
+- `drawbore status [--json] [--offline]` reports the installed version, latest engine-compatible `drawbore` version, skill drift, instruction-block drift against the running package's template, cache age, and registry source; it exits 1 when outdated or drifted and 0 when current or unknown.
+- The latest-version check is cached for 24 hours in `.drawbore-update-check.json`; `install` and `update` add it to `.gitignore` (including `--no-notebook`), and `uninstall` removes it.
+- `drawbore update` refuses to downgrade when the marker's `version` is newer than the running package unless `--allow-downgrade` is passed.
+- The installed Drawbore instruction block tells agents to run `drawbore status --json` at session start and, when outdated, present a form before running `npx`/`bunx drawbore@latest update`; the form offers an optional dependency bump when `drawbore` is declared in `package.json`.
 
 ### Fixed
 
@@ -363,6 +370,7 @@ Published to npm as `drawbore@0.1.0` (bootstrap publish; the first staged releas
 - Skill conflicts are decided by content rather than by name. A skill directory is foreign only when its contents diverge from what the package ships; a file/directory mismatch is preserved instead of blocking the install.
 - `release` branches on `publish mode` and `pipeline`, reading them from `AGENTS.md`. Sections written before those fields existed are still handled: the mode is inferred from the prose and the CI file, and the package field is read as either `package` or `npm package`.
 
+[0.18.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.17.0...v0.18.0
 [0.17.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.16.2...v0.17.0
 [0.16.2]: https://gitlab.com/abmach/drawbore/-/compare/v0.16.1...v0.16.2
 [0.16.1]: https://gitlab.com/abmach/drawbore/-/compare/v0.16.0...v0.16.1

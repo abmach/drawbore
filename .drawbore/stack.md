@@ -10,7 +10,7 @@
 
 ## Architecture
 
-- CLI entry (`bin/`) → installer/checker/prompts (`lib/`) → templates + skills (`templates/`, `skills/`).
+- CLI entry (`bin/`) → installer/status/update-check/checker/prompts (`lib/`) → templates + skills (`templates/`, `skills/`).
 
 ## Testing
 

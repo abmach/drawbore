@@ -98,7 +98,7 @@ npx drawbore uninstall --dry-run
 npx drawbore uninstall --purge
 ```
 
-`uninstall` removes the skills the install owns, the Drawbore block from each recorded instruction file, and the install marker. It never removes a skill it does not own, and a skill with local modifications is kept whole and reported. `.drawbore/` survives unless `--purge` is passed, because the notebook is curated developer content.
+`uninstall` removes the skills the install owns, the Drawbore block from each recorded instruction file, and the install marker. It never removes a skill it does not own, and a skill with local modifications is kept whole and reported. `.drawbore/` survives unless `--purge` is passed, because the notebook is curated developer content. `uninstall` also removes the `.drawbore-update-check.json` cache and its `.gitignore` rule.
 
 ## Check the notebook
 
@@ -124,9 +124,22 @@ A location installed with the full skill set receives skills added by newer pack
 npx drawbore update --dry-run   # print what would change without writing
 npx drawbore update --check     # drift report only; exit 1 if the install differs
 npx drawbore update --force     # replace skills owned by another package
+npx drawbore update --allow-downgrade  # permit updating to an older CLI version
 ```
 
-`--check` reports every skill that is missing, foreign, or differs from the package. `--force` replaces a foreign skill directory; it does not discard local edits inside an owned skill.
+`--check` reports every skill that is missing, foreign, or differs from the package. `--force` replaces a foreign skill directory; it does not discard local edits inside an owned skill. `update` refuses to downgrade when the marker's `version` is newer than the running package unless `--allow-downgrade` is passed.
+
+## Check install status
+
+```sh
+npx drawbore status
+npx drawbore status --json
+npx drawbore status --offline
+```
+
+`status` does not modify the install marker or tracked files; it may write the ignored `.drawbore-update-check.json` cache. It reports the installed version from `.drawbore-install.json`, the latest engine-compatible `drawbore` version, skill drift, instruction-block drift against the running package's template, and cache age. It exits 1 when the install is outdated or drifted and 0 when current or unknown. `--offline` skips the registry check; an unreachable registry reports `unknown` without blocking. The latest-version result is cached for 24 hours in `.drawbore-update-check.json`, which `install` and `update` add to `.gitignore`.
+
+The installed Drawbore instruction block tells agents to run `drawbore status --json` at session start. When it reports an outdated install, the agent presents a form with the installed and latest versions, the update command, and its effect; on approval it runs `npx drawbore@latest update` or `bunx drawbore@latest update` using the developer's package manager, shows the diff, and does not commit. When `drawbore` is declared in `package.json`, the form also offers an optional dependency bump.
 
 ## Skills
 

@@ -9,9 +9,12 @@ import {
   buildInstructionChoices,
   buildLocationChoices,
   checkNotebook,
+  collectStatus,
+  compareVersions,
   createNotebook,
   createUi,
   diffSkills,
+  ensureUpdateCacheIgnore,
   findProjectRoot,
   fixMechanical,
   formatInstallResult,
@@ -29,6 +32,7 @@ import {
   preflightInstallMarker,
   preflightInstruction,
   preflightNotebook,
+  preflightUpdateCacheIgnore,
   readInstallMarker,
   readMarkerLocations,
   removeGitignoreNote,
@@ -36,6 +40,7 @@ import {
   removeInstruction,
   removeNotebook,
   removeSkills,
+  removeUpdateCheckCache,
   resolveUpdateSelection,
   SkillConflictError,
   summarize,
@@ -44,8 +49,9 @@ import {
 } from "../lib/index.js";
 
 const CHECK_FLAGS = new Set(["--json", "--strict", "--fix"]);
-const UPDATE_FLAGS = new Set(["--dry-run", "--check", "--force"]);
+const UPDATE_FLAGS = new Set(["--dry-run", "--check", "--force", "--allow-downgrade"]);
 const UNINSTALL_FLAGS = new Set(["--dry-run", "--purge"]);
+const STATUS_FLAGS = new Set(["--json", "--offline"]);
 
 // `update --check` prints one line per divergence; the reason is the drift kind
 // `diffSkills` reports, phrased for the reader.
@@ -74,6 +80,7 @@ if (args.includes("--help") || args.includes("-h")) {
   if (command === "check") printCheckHelp(packageData.version);
   else if (command === "update") printUpdateHelp(packageData.version);
   else if (command === "uninstall") printUninstallHelp(packageData.version);
+  else if (command === "status") printStatusHelp(packageData.version);
   else printHelp(packageData.version);
   process.exit(0);
 }
@@ -113,13 +120,15 @@ await run(async () => {
     await runUpdate(args.slice(1), packageData);
   } else if (command === "uninstall") {
     await runUninstall(args.slice(1), packageData);
+  } else if (command === "status") {
+    await runStatus(args.slice(1), packageData);
   } else if (command === undefined) {
     // Bare `drawbore` is a help request, not an error worth a one-line usage.
     printHelp(packageData.version);
     process.exit(2);
   } else if (command !== "install") {
     console.error(`Unknown command: ${command}`);
-    console.error("Usage: drawbore install | drawbore update | drawbore check | drawbore uninstall");
+    console.error("Usage: drawbore install | drawbore update | drawbore status | drawbore check | drawbore uninstall");
     process.exit(2);
   } else {
     await runInstall(packageData);
@@ -194,6 +203,7 @@ async function runInstall(packageData) {
       throw new SkillConflictError(conflicts);
     }
     await preflightInstallMarker(root);
+    await preflightUpdateCacheIgnore(root);
     if (createNotebookDirectory) await preflightNotebook(root);
     for (const target of instructionTargets) {
       await preflightInstruction(root, target.instructionFile);
@@ -203,6 +213,8 @@ async function runInstall(packageData) {
       console.log(formatInstallResult(selectedLocations, createNotebookDirectory, instructionTargets.map((target) => target.instructionFile), [], [], { noun: "Would install", firstInstall: false }));
       process.exit(0);
     }
+
+    await ensureUpdateCacheIgnore(root);
 
     // Which instruction files the developer already had, recorded before the
     // block is spliced in: `uninstall` keeps those, and removes only the files
@@ -281,6 +293,7 @@ async function runUpdate(options, packageData) {
   const dryRun = options.includes("--dry-run");
   const checkOnly = options.includes("--check");
   const force = options.includes("--force");
+  const allowDowngrade = options.includes("--allow-downgrade");
   const root = await findProjectRoot();
   const marker = await readInstallMarker(root);
   const locations = readMarkerLocations(marker);
@@ -326,6 +339,14 @@ async function runUpdate(options, packageData) {
     process.exit(0);
   }
 
+  if (!allowDowngrade && typeof marker.version === "string") {
+    const comparison = compareVersions(marker.version, packageData.version);
+    if (comparison !== null && comparison > 0) {
+      console.error(`Installed Drawbore ${marker.version} is newer than this CLI (${packageData.version}); refusing to downgrade. Re-run with --allow-downgrade to downgrade.`);
+      process.exit(1);
+    }
+  }
+
   const preservedSkillFiles = [];
   const replacedSkillFiles = [];
   const skillHashes = {};
@@ -333,9 +354,11 @@ async function runUpdate(options, packageData) {
     const conflicts = await preflightInstall(root, locations, selection);
     if (conflicts.length > 0 && !force) throw new SkillConflictError(conflicts);
     await preflightInstallMarker(root);
+    await preflightUpdateCacheIgnore(root);
     for (const instructionFile of instructionFiles) {
       await preflightInstruction(root, instructionFile);
     }
+    await ensureUpdateCacheIgnore(root);
 
     for (const location of locations) {
       const result = await installSkills(root, location, selection, { force });
@@ -380,16 +403,17 @@ function printUpdateHelp(version) {
   console.log(`Drawbore ${version}
 
 Usage:
-  drawbore update [--dry-run] [--check] [--force]
+  drawbore update [--dry-run] [--check] [--force] [--allow-downgrade]
 
 Refresh an existing install: re-copies the package's skills (preserving
 locally-modified ones) and re-applies the instruction block.
 
 Options:
-  --dry-run   Print what would change without writing anything.
-  --check     Report drift only; exit 1 if a skill is missing, foreign, or differs
-              from the package.
-  --force     Replace skills owned by another package (ownership conflicts).`);
+  --dry-run          Print what would change without writing anything.
+  --check            Report drift only; exit 1 if a skill is missing, foreign, or differs
+                     from the package.
+  --force            Replace skills owned by another package (ownership conflicts).
+  --allow-downgrade  Permit updating to an older CLI version than the marker records.`);
 }
 
 // `drawbore uninstall` reverses an install: it removes the skills this install
@@ -463,6 +487,7 @@ async function runUninstall(options, packageData) {
   // the install it belonged to is gone; leaving it behind makes the next reader
   // think Drawbore is installed. `--purge` removes it with the notebook.
   if (!dryRun && !notebookRemoved) await removeGitignoreNote(root);
+  if (!dryRun) await removeUpdateCheckCache(root);
   if (!dryRun) await removeInstallMarker(root);
 
   console.log(formatUninstallResult(removed, {
@@ -699,6 +724,69 @@ async function runCheck(options) {
   process.exit(failed ? 1 : 0);
 }
 
+async function runStatus(options, packageData) {
+  for (const option of options) {
+    if (!STATUS_FLAGS.has(option)) {
+      console.error(`Unknown option for status: ${option}`);
+      printStatusHelp(packageData.version);
+      process.exit(2);
+    }
+  }
+
+  const json = options.includes("--json");
+  const offline = options.includes("--offline");
+  const root = await findProjectRoot();
+  const payload = await collectStatus(root, packageData, { offline });
+
+  if (json) {
+    console.log(JSON.stringify(payload, null, 2));
+  } else {
+    console.log(formatStatusText(payload, root));
+  }
+  process.exit(payload.outdated || payload.drifted ? 1 : 0);
+}
+
+function formatStatusText(payload, root) {
+  const latest = payload.latestVersion === null
+    ? "unknown"
+    : `${payload.latestVersion} (${payload.registry})`;
+  const lines = [
+    "Drawbore status",
+    `Project: ${root}`,
+    `Installed: ${payload.installedVersion ?? "unknown"}`,
+    `Latest: ${latest}`,
+    `Update available: ${payload.updateAvailable === null ? "unknown" : payload.updateAvailable ? "yes" : "no"}`,
+  ];
+  lines.push(payload.skillDrift.length === 0 ? "Skill drift: none" : "Skill drift:");
+  for (const drift of payload.skillDrift) {
+    lines.push(`- ${drift.location}/skills/${drift.skill}: ${DRIFT_REASONS[drift.reason] ?? drift.reason}`);
+  }
+  lines.push(payload.instructionDrift.length === 0 ? "Instruction drift: none" : "Instruction drift:");
+  for (const drift of payload.instructionDrift) {
+    lines.push(`- ${drift.file}: ${drift.reason}`);
+  }
+  if (payload.cache) {
+    const stale = payload.cache.fresh ? "" : ", stale";
+    lines.push(`Cache: checked ${payload.cache.checkedAt} (${payload.cache.ageSeconds}s ago${stale})`);
+  } else {
+    lines.push("Cache: none");
+  }
+  return lines.join("\n");
+}
+
+function printStatusHelp(version) {
+  console.log(`Drawbore ${version}
+
+Usage:
+  drawbore status [--json] [--offline]
+
+Report whether the installed Drawbore skills and instruction block are current.
+
+Options:
+  --json     Print one machine-readable JSON document.
+  --offline  Skip the registry check; use a fresh cache if present.`);
+}
+
 function printCheckHelp(version) {
   console.log(`Drawbore ${version}\n\nUsage:\n  drawbore check [--json] [--strict] [--fix]`);
 }
@@ -708,7 +796,8 @@ function printHelp(version) {
 
 Usage:
   drawbore install [options]
-  drawbore update [--dry-run] [--check] [--force]
+  drawbore update [--dry-run] [--check] [--force] [--allow-downgrade]
+  drawbore status [--json] [--offline]
   drawbore check [--json] [--strict] [--fix]
   drawbore uninstall [--dry-run] [--purge]
   drawbore --version
@@ -731,6 +820,11 @@ update options:
   --dry-run             Print what would change without writing anything.
   --check               Report drift only; exit 1 if the install differs from the package.
   --force               Replace skills owned by another package.
+  --allow-downgrade     Permit updating to an older CLI version than the marker records.
+
+status options:
+  --json                Print one machine-readable JSON document.
+  --offline             Skip the registry check; use a fresh cache if present.
 
 uninstall options:
   --dry-run             Print what would be removed without writing anything.
