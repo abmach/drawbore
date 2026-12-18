@@ -1,6 +1,7 @@
 ---
 id: 0004
-status: accepted
+status: superseded
+superseded_by: 0015
 significance: durable
 date: 2026-11-19
 ---

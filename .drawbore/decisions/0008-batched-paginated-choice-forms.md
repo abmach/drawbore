@@ -1,6 +1,7 @@
 ---
 id: 0008
-status: accepted
+status: superseded
+superseded_by: 0014
 significance: architectural
 date: 2026-11-24
 ---

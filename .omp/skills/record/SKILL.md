@@ -58,7 +58,7 @@ For every proposed update:
 
 1. State the evidence: the developer statement, prompt, code, diff, verification result, or history that supports it.
 2. Name the target record and show the proposed addition or replacement.
-3. A turn that ends by asking the developer to choose ends in a rendered form, not in prose: put the decision in a rendered form following [one unit per form](references/questions.md), read before asking — **one decidable unit per page**, one proposal per page in one form, one submission, a free-text path for answers the options do not cover, and apply/edit/skip/discuss per unit.
+3. A turn that asks the developer to settle a decision ends in a rendered form, not in prose: put the decision in a rendered form following [one unit per form](references/questions.md), read before asking — **one decidable unit per page**, one proposal per page in one form, one submission, a free-text path for answers the options do not cover, and one decision control per unit — Apply as proposed, Skip, or Discuss first — with the agent's recommendation stated and marked.
 4. Preserve the developer's wording when they supply it.
 
 Do not write or delete any record until the developer explicitly approves the displayed proposal. A request to "remember" a fact starts this workflow but does not approve unseen wording.

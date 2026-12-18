@@ -97,7 +97,7 @@ test("skills that read or write the notebook state the gate twice", async () => 
 // developer answered by typing ids. `frame` and `release` gate on scope and on
 // release authorization respectively; neither claims an execution-approval gate.
 const CHOICE_TURN_CLAUSE =
-  "A turn that ends by asking the developer to choose ends in a rendered form, not in prose";
+  "A turn that asks the developer to settle a decision ends in a rendered form, not in prose";
 
 
 // Every skill asks the developer to decide something — scope, a proposal, a
@@ -186,7 +186,12 @@ test("brainstorm distinguishes exploratory questions from choice turns", async (
   );
   assert.match(
     text,
-    /A turn that asks the developer to choose among options is a choice turn/i,
+    /A turn that presents alternatives for reaction stays prose/i,
+    "brainstorm must keep exploratory alternatives in prose",
+  );
+  assert.match(
+    text,
+    /a turn that asks the developer to settle a decision is a choice turn/i,
     "brainstorm must distinguish a choice turn from an exploratory question",
   );
   assert.match(
@@ -254,7 +259,82 @@ test("the shared form reference collects every unit in one submission", async ()
   assert.match(reference, /discuss first/i, "canonical text must define the discuss-first option");
   assert.match(reference, /mechanically decidable defects/i, "canonical text must state collateral-defect repair");
   assert.match(reference, /cannot be a value inside a checkbox group/i, "canonical text must define discuss-first on multi-valued units");
-  assert.match(reference, /discussion topic/i, "canonical text must let discuss carry its topic in the free-text field");
+  assert.match(reference, /discussion topic/i, "canonical text must let discuss carry its topic in the unit's free-text path");
+});
+
+test("the shared form reference gives each unit one control and an explicit recommendation", async () => {
+  const reference = await readFile(
+    path.join(skillsDir, "record", "references", "questions.md"),
+    "utf8",
+  );
+  assert.match(reference, /one decision control/i, "canonical text must limit a page to one decision control");
+  assert.match(reference, /Recommendation: <exact option label>/, "canonical text must require a recommendation line");
+  assert.match(reference, /Recommendation: none/, "canonical text must allow an explicit no-recommendation line");
+  assert.match(reference, /— recommended/, "canonical text must mark the recommended option in its label");
+  assert.match(reference, /pre-select the\s+recommended option/i, "canonical text must pre-select a recommended default");
+  assert.match(reference, /recommendation of none sets no default/i, "canonical text must leave options unselected for no recommendation");
+  assert.match(reference, /stays \*\*undecided\*\*/i, "canonical text must treat an unanswered unit as undecided");
+  assert.match(reference, /not the unit's `Skip` outcome/i, "a card skipped in the deck must not be read as the unit's Skip");
+  assert.match(reference, /never add a second free-text field/i, "canonical text must forbid a second free-text path");
+  assert.match(reference, /harness's form-tool description/i, "canonical text must point at the harness's control documentation");
+  assert.match(reference, /examples, not\s+an allowlist/i, "known renderings must stay examples, not an allowlist");
+  assert.match(reference, /no pre-selected state/i, "cards must state that they have no preselected answer");
+  assert.match(reference, /cards-only/i, "the card rendering must state its cards-only constraint");
+  assert.match(reference, /Every single-valued decision control carries an explicit/i, "single-valued controls must offer Discuss first");
+});
+
+test("the canonical radio example uses one control and the built-in Other answer", async () => {
+  const reference = await readFile(
+    path.join(skillsDir, "record", "references", "questions.md"),
+    "utf8",
+  );
+  const example = reference.match(/```html\r?\n([\s\S]*?)```/)?.[1];
+  assert.ok(example, "canonical text must keep a worked HTML example");
+  assert.equal((example.match(/<fieldset>/g) || []).length, 1, "the example must carry one unit on one page");
+  const radios = [...example.matchAll(/<input type="radio" name="([^"]+)"/g)];
+  assert.ok(radios.length >= 2, "the example must show a decision control");
+  assert.equal(new Set(radios.map((match) => match[1])).size, 1, "the example must carry one decision group");
+  assert.match(example, /<strong>Recommendation\.<\/strong>/, "the example must show the Recommendation line");
+  assert.match(example, /value="apply" checked> Apply as proposed — recommended/, "the recommended option must be marked and pre-selected");
+  assert.match(example, /pre-selected as the recommendation/i, "the example prompt must say the option is a pre-selected default");
+  assert.doesNotMatch(example, /<textarea/, "the built-in Other answer is the free-text path; no second field");
+  assert.doesNotMatch(example, /value="edit"/, "edit arrives as free text, not as a separate option");
+});
+
+test("the shared form reference separates exploration from choice turns", async () => {
+  const reference = await readFile(
+    path.join(skillsDir, "record", "references", "questions.md"),
+    "utf8",
+  );
+  assert.match(reference, /exploration turn/i, "canonical text must define an exploration turn");
+  assert.match(reference, /stays in\s+conversational prose/i, "exploration must stay in prose");
+  assert.match(reference, /not a ballot/i, "exploration alternatives must not be a ballot");
+  assert.match(reference, /recorded, acted on, or used to scope work/i, "the choice-turn trigger must be a settlement, not any option list");
+});
+
+test("the shared form reference names harness capabilities and fallbacks", async () => {
+  const reference = await readFile(
+    path.join(skillsDir, "record", "references", "questions.md"),
+    "utf8",
+  );
+  assert.match(reference, /accepts a\s+unit as structured data/i, "canonical text must support structured unit tools");
+  assert.match(reference, /note attached to the choice/i, "canonical text must define a note attached to the choice");
+  assert.match(reference, /replaces the selection/i, "canonical text must define the scalar free-text fallback");
+  assert.match(reference, /answer provenance/i, "canonical text must define answer provenance");
+  assert.match(reference, /validation and preview/i, "canonical text must define validation and render feedback");
+  assert.match(reference, /which recommendations\s+were applied unmodified/i, "provenance must let the agent report applied defaults");
+});
+
+test("the shared form reference pre-selects only local units", async () => {
+  const reference = await readFile(
+    path.join(skillsDir, "record", "references", "questions.md"),
+    "utf8",
+  );
+  assert.match(reference, /only for a \*\*local\*\*\s+unit/i, "pre-selection must be restricted to local units");
+  assert.match(reference, /commit, push, tag, publish, or deletion/i, "consequential units must be named");
+  assert.match(reference, /require an explicit answer/i, "consequential units must require an explicit answer");
+  assert.match(reference, /leave the\s+recommended option unchecked/i, "the worked HTML example must state the consequential rule");
+  assert.match(reference, /submitted unchanged is a default/i, "a pre-selected recommendation must be reported as a default");
 });
 
 // A skill that names a decision list but not its rendering invites prose. These

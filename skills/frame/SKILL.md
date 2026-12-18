@@ -36,7 +36,7 @@ Do not use scope work for a straightforward, well-bounded change whose answers a
 5. Probe meaningful alternatives and edge cases only where they could change the implementation.
 6. Separate confirmed facts from assumptions and open questions.
 
-A turn that ends by asking the developer to choose ends in a rendered form, not in prose, following [one unit per form](references/questions.md) — read it before asking. Put all pending scope questions in one form, with **one decidable unit per page** — one question with its proposal, evidence, and consequence — in order of consequence, collecting all pending questions in one submission; the developer submits the form once, keeps a free-text path for answers the options do not cover, and may choose discuss first on any question. When no form tool exists, ask one question per plain-text message, map line first, and stop until they answer. Never treat your own restatement of the options as the answer.
+A turn that asks the developer to settle a decision ends in a rendered form, not in prose, following [one unit per form](references/questions.md) — read it before asking. Put all pending scope questions in one form, with **one decidable unit per page** — one question with its proposal, evidence, and consequence — in order of consequence, collecting all pending questions in one submission; the developer submits the form once, keeps a free-text path for answers the options do not cover, and may choose discuss first on any question. When no form tool exists, ask one question per plain-text message, map line first, and stop until they answer. Never treat your own restatement of the options as the answer.
 
 ## Maintain a Change Brief
 

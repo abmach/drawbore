@@ -17,7 +17,7 @@ Works with or without a Drawbore notebook. It does not require, create, or modif
 3. Separate confirmed facts, supplied preferences, assumptions, and open questions.
 4. Ask only questions whose answers could change the objective, constraints, candidate approaches, or selected direction. Prefer a few consequential questions over an exhaustive interview.
 
-Exploratory questions may be conversational prose when they invite reasoning, examples, constraints, or free-form input. A turn that asks the developer to choose among options is a choice turn and must follow the rendered-form rule below.
+Exploratory questions may be conversational prose when they invite reasoning, examples, constraints, or free-form input. A turn that presents alternatives for reaction stays prose until the options are stable and the answer settles a decision; a turn that asks the developer to settle a decision is a choice turn and must follow the rendered-form rule below.
 
 ## Explore before converging
 
@@ -53,7 +53,7 @@ Do not continue merely because additional questions or ideas are possible. If a 
 
 ## Choice turns
 
-A turn that ends by asking the developer to choose ends in a rendered form, not in prose, following [one unit per form](references/questions.md) — read it before asking. The form carries **one decidable unit per page** — one choice with its proposal, evidence, trade-offs, and consequence — while collecting all pending choices in one submission; the developer submits the form once, keeps a free-text path for answers the options do not cover, and may choose discuss first on any choice. When no form tool exists, ask one choice per plain-text message, map line first, and stop until they answer. Never treat your own restatement of the options as the answer.
+A turn that asks the developer to settle a decision ends in a rendered form, not in prose, following [one unit per form](references/questions.md) — read it before asking. The form carries **one decidable unit per page** — one choice with its proposal, evidence, trade-offs, and consequence — while collecting all pending choices in one submission; the developer submits the form once, keeps a free-text path for answers the options do not cover, and may choose discuss first on any choice. When no form tool exists, ask one choice per plain-text message, map line first, and stop until they answer. Never treat your own restatement of the options as the answer.
 
 Do not reopen a choice the developer has settled unless new evidence invalidates it. New evidence must be stated with the decision it calls into question.
 

@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.0] - 2026-12-18
+
+### Changed
+
+- Choice turns now end in a rendered form only when the developer's answer settles a decision; open exploration, comparisons, and alternatives presented for reaction stay conversational prose. All eight skills use the settlement trigger.
+- The shared choice-form reference is harness-agnostic: one decision control and one free-text path per unit, one unit per page, explicit `Recommendation:` lines with the recommended option marked, local-only pre-selection, consequential actions unselected with an explicit answer required, `Discuss first` on every single-valued control, multi-valued and atomic-bundle granularity, and omitted units left undecided.
+- Form controls are selected from the harness's documented capabilities with explicit fallbacks for structured units, choice-plus-note answers, scalar `Other`, answer provenance, and validation/preview; HTML and card renderings are examples, not an allowlist.
+- The shared reference is more compact, decisions 0004 and 0014 are superseded by 0015, and `system.md`, `principles.md`, and the decision index reflect the current contract.
+
 ## [0.18.0] - 2026-12-17
 
 ### Added
@@ -370,6 +379,7 @@ Published to npm as `drawbore@0.1.0` (bootstrap publish; the first staged releas
 - Skill conflicts are decided by content rather than by name. A skill directory is foreign only when its contents diverge from what the package ships; a file/directory mismatch is preserved instead of blocking the install.
 - `release` branches on `publish mode` and `pipeline`, reading them from `AGENTS.md`. Sections written before those fields existed are still handled: the mode is inferred from the prose and the CI file, and the package field is read as either `package` or `npm package`.
 
+[0.19.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.18.0...v0.19.0
 [0.18.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.17.0...v0.18.0
 [0.17.0]: https://gitlab.com/abmach/drawbore/-/compare/v0.16.2...v0.17.0
 [0.16.2]: https://gitlab.com/abmach/drawbore/-/compare/v0.16.1...v0.16.2
